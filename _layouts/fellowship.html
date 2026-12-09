@@ -13,6 +13,11 @@ layout: default
       <span class="eyebrow">GBM Fellowship</span>
       <h1>{{ page.name }}</h1>
       {% if page.tagline %}<p class="fellowship-tagline">{{ page.tagline }}</p>{% endif %}
+      {% if page.external_url %}
+      <div class="hero-actions" style="margin-top:24px;">
+        <a href="{{ page.external_url }}" class="btn btn-primary" target="_blank" rel="noopener">{{ page.external_label | default: "Visit website" }} ↗</a>
+      </div>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -55,6 +60,18 @@ layout: default
   <div class="fellowship-description">
     {{ content }}
   </div>
+  {% endif %}
+
+  <!-- ── Own website (e.g. GBMSF → gbmsf.org) ── -->
+  {% if page.external_url %}
+  <a href="{{ page.external_url }}" class="external-site-panel" target="_blank" rel="noopener">
+    <div>
+      <span class="eyebrow">Official website</span>
+      <h3>{{ page.external_url | remove: "https://" | remove: "http://" | remove: "/" }}</h3>
+      <p>Chapters, meeting times, leaders and upcoming programmes are kept up to date on the {{ page.name }} website.</p>
+    </div>
+    <span class="btn btn-primary">{{ page.external_label | default: "Visit website" }} ↗</span>
+  </a>
   {% endif %}
 
   <!-- ── Social links ──────────────────────────── -->

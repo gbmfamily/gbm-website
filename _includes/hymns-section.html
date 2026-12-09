@@ -1,0 +1,43 @@
+{% comment %}
+  Hymn of the day + hymn search, fed live by the Hymns of Grace API
+  (settings.json → hymns). If the API cannot be reached the section
+  still shows a link to the hymnal.
+{% endcomment %}
+{% assign h = site.data.settings.hymns %}
+{% if h.show_on_home %}
+<section class="section hymns-section" id="hymns"
+  data-hymns-api="{{ h.api_url }}" data-hymn-page="{{ h.hymn_page }}" data-search-page="{{ h.search_page }}">
+  <div class="container">
+    <div class="section-header-row reveal">
+      <div>
+        <span class="eyebrow">Hymns of Grace</span>
+        <h2>Sing with Us</h2>
+      </div>
+      <a href="{{ h.site_url }}" class="btn btn-ghost" target="_blank" rel="noopener">Open the Hymnal ↗</a>
+    </div>
+
+    <div class="hymns-grid">
+      <article class="hymn-day reveal" aria-live="polite">
+        <span class="hymn-day-label">Hymn of the day</span>
+        <div class="hymn-day-body" data-hymn-day>
+          <p class="hymn-day-fallback">Every hymn in our hymnal, in Yoruba and English, on your phone.</p>
+          <a href="{{ h.site_url }}" class="btn btn-primary" target="_blank" rel="noopener">Open the Hymnal ↗</a>
+        </div>
+      </article>
+
+      <div class="hymn-search reveal" style="--delay:90ms">
+        <form action="{{ h.search_page | split: "?" | first }}" method="get" target="_blank" data-hymn-search>
+          <label for="hymn-q">Find a hymn</label>
+          <div class="hymn-search-row">
+            <input id="hymn-q" name="q" type="search" autocomplete="off" placeholder="Number or words, e.g. 155" />
+            <button type="submit" class="btn btn-primary">Search</button>
+          </div>
+        </form>
+        <ul class="hymn-results" data-hymn-results></ul>
+        <p class="hymn-search-note">Search by number, English or Yoruba words.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="{{ '/assets/js/hymns.js' | relative_url }}" defer></script>
+{% endif %}

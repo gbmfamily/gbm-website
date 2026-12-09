@@ -44,6 +44,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
 
+  // ── Navbar: add a shadow once the page is scrolled ───────
+  const navbar = document.querySelector('.navbar');
+  if (navbar) {
+    const onScroll = function () { navbar.classList.toggle('scrolled', window.scrollY > 12); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   // ── 2. Scroll-reveal animations ────────────────────────────
   // Adds a class 'revealed' when elements enter the viewport.
   // CSS uses this for gentle fade-in (see below).
@@ -75,8 +83,9 @@ document.addEventListener('DOMContentLoaded', function () {
   style.textContent = `
     .reveal {
       opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1);
+      transition-delay: var(--delay, 0ms);
     }
     .reveal.revealed {
       opacity: 1;

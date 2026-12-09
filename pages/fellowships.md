@@ -9,28 +9,36 @@ permalink: /fellowships/
 <section class="section">
   <div class="container">
 
-    <!-- Colour coding for fellowship cards — cycles through brand colours -->
-    {% assign colours = "var(--passion-red),var(--depth-blue),var(--harvest-green),var(--dark-blue),var(--passion-red),var(--harvest-green),var(--depth-blue),var(--passion-red)" | split: "," %}
-
-    <div class="fellowships-grid reveal">
+    <!-- Cards without a banner photo get a coloured header that cycles through the brand colours -->
+    <div class="fellowships-grid">
       {% for fellowship in site.fellowships %}
-      {% assign colour = colours[forloop.index0 | modulo: colours.size] %}
-      <div class="fellowship-card">
+      {% assign tone = forloop.index0 | modulo: 4 %}
+      <div class="fellowship-card reveal{% if fellowship.external_url %} fellowship-card-external{% endif %}" style="--delay:{{ forloop.index0 | modulo: 3 | times: 80 }}ms">
         {% if fellowship.banner %}
-        <div class="fellowship-card-banner">
-          <img src="{{ fellowship.banner | relative_url }}" alt="{{ fellowship.name }}" loading="lazy" />
-        </div>
+        <a href="{{ fellowship.url | relative_url }}" class="fellowship-card-banner{% if fellowship.banner contains '.png' %} banner-contain{% endif %}" tabindex="-1" aria-hidden="true">
+          <img src="{{ fellowship.banner | relative_url }}" alt="" loading="lazy" />
+        </a>
         {% else %}
-        <div class="fellowship-card-color" style="background:{{ colour }};height:6px;"></div>
+        <a href="{{ fellowship.url | relative_url }}" class="fellowship-card-banner fellowship-card-mono tone-{{ tone }}" tabindex="-1" aria-hidden="true">
+          <span>{{ fellowship.name | slice: 0 }}</span>
+        </a>
         {% endif %}
         <div class="fellowship-card-body">
-          <h3>{{ fellowship.name }}</h3>
+          {% if fellowship.external_url %}<span class="site-badge">Has its own website</span>{% endif %}
+          <h3><a href="{{ fellowship.url | relative_url }}">{{ fellowship.name }}</a></h3>
           <p>{{ fellowship.tagline }}</p>
           <div class="fellowship-card-meta">
             {% if fellowship.schedule %}<span>📅 {{ fellowship.schedule }}</span>{% endif %}
             {% if fellowship.time %}<span>🕐 {{ fellowship.time }}</span>{% endif %}
           </div>
-          <a href="{{ fellowship.url | relative_url }}" class="btn btn-primary">Learn More</a>
+          <div class="card-actions">
+            {% if fellowship.external_url %}
+            <a href="{{ fellowship.external_url }}" class="btn btn-primary" target="_blank" rel="noopener">{{ fellowship.external_label | default: "Visit website" }} ↗</a>
+            <a href="{{ fellowship.url | relative_url }}" class="btn btn-ghost">Learn More</a>
+            {% else %}
+            <a href="{{ fellowship.url | relative_url }}" class="btn btn-primary">Learn More</a>
+            {% endif %}
+          </div>
         </div>
       </div>
       {% endfor %}
@@ -39,12 +47,11 @@ permalink: /fellowships/
   </div>
 </section>
 
-<!-- CTA strip -->
-<section style="background:var(--dark-blue);padding:64px 0;text-align:center;">
+<section class="cta-band">
   <div class="container">
-    <span class="eyebrow" style="color:var(--passion-red);">You Belong Here</span>
-    <h2 style="color:white;">There is a place for you</h2>
-    <p style="color:rgba(255,255,255,0.65);max-width:480px;margin:12px auto 32px;">Whether you're a teenager, a student, a married couple, or a widow — Grace Bible Mission has a fellowship built for your season. Come as you are.</p>
-    <a href="/assemblies/" class="btn btn-primary">Find an Assembly Near You</a>
+    <span class="eyebrow">You Belong Here</span>
+    <h2>There is a place for you</h2>
+    <p>Whether you're a teenager, a student, a married couple, or a widow — Grace Bible Mission has a fellowship built for your season. Come as you are.</p>
+    <a href="{{ '/assemblies/' | relative_url }}" class="btn btn-primary">Find an Assembly Near You</a>
   </div>
 </section>

@@ -6,6 +6,12 @@ A Jekyll-powered website for Grace Bible Mission National — hosted on GitHub P
 
 ---
 
+> **New (December 2026): the GBM Console.** Most content can now be edited without touching files, at **https://gbmfamily.org/admin/**. It saves straight to this repository and the site rebuilds itself. First-time setup (repository, GitHub Pages, the console key, DNS) is in **[docs/SETUP.md](docs/SETUP.md)**. The file-by-file instructions below still work for anyone who prefers editing files directly.
+>
+> What moved: the weekly schedule, national leadership, home page words, About page words and site settings (contact, social media, announcement bar, links to Hymns of Grace and GBMSF) are now **JSON files in `_data/`**: `weekly_schedule.json`, `leadership.json`, `home.json`, `about.json`, `settings.json`. They hold the same fields as before.
+
+---
+
 ## Table of Contents
 
 1. [How the site works](#how-the-site-works)
@@ -37,16 +43,14 @@ Every time you push (save) a change to GitHub, the site rebuilds and goes live w
 
 ## How to deploy to GitHub Pages
 
-This site deploys via the standard **GitHub Pages branch method**.
+This site deploys with **GitHub Actions** (`.github/workflows/pages.yml`).
 
 **One-time setup:**
 1. Push this repository to GitHub
-2. Go to your repo → **Settings → Pages → Source**
-3. Set source to **"Deploy from a branch"**
-4. Set branch to **`main`** (or whichever branch you use), folder **`/ (root)`**
-5. Click Save
+2. Go to your repo → **Settings → Pages → Build and deployment → Source**
+3. Set source to **"GitHub Actions"**
 
-GitHub Pages will build and deploy the site automatically every time you push to that branch. The site will be live at `gbmfamily.org` once DNS is pointing to GitHub Pages.
+GitHub builds and deploys the site every time something is pushed to `main`, including every Publish from the console. Full steps are in [docs/SETUP.md](docs/SETUP.md). The site will be live at `gbmfamily.org` once DNS is pointing to GitHub Pages.
 
 ---
 
@@ -261,20 +265,18 @@ Write a description of the programme here. What to expect, who should come, the 
 
 ## How to update the Weekly Schedule
 
-Open `_data/weekly_schedule.yml` and edit or add items:
+Easiest: console → **Weekly programmes**. Or open `_data/weekly_schedule.json` and edit or add items:
 
-```yaml
-- day: Sunday
-  programmes:
-    - name: Sunday School
-      time: 9:00 AM
-    - name: Sunday Service
-      time: 10:00 AM
-
-- day: Wednesday
-  programmes:
-    - name: Prayer Meeting
-      time: 5:00 PM
+```json
+[
+  {
+    "day": "Sunday",
+    "programmes": [
+      { "name": "Sunday School", "time": "9:00 AM" },
+      { "name": "Sunday Service", "time": "10:00 AM" }
+    ]
+  }
+]
 ```
 
 The schedule appears on both the Homepage and the About page automatically.
@@ -283,22 +285,17 @@ The schedule appears on both the Homepage and the About page automatically.
 
 ## How to update National Leadership
 
-Open `_data/leadership.yml`.
+Easiest: console → **National leadership**. Or open `_data/leadership.json`.
 
 - The **first entry** is the General Overseer — displayed as a large featured card
 - All other entries appear in the grid below
 - The `bio` field only shows on the General Overseer's featured card
 
-```yaml
-- name: Pastor Kayode Ajayi
-  title: General Overseer
-  photo: /assets/img/general-overseer.jpg
-  bio: >
-    A short bio paragraph for the General Overseer.
-
-- name: Pastor Kayode Olarinre
-  title: Deputy General Overseer
-  photo: /assets/img/dgo.jpg
+```json
+[
+  { "name": "Pastor Kayode Ajayi", "title": "General Overseer", "photo": "/assets/img/general-overseer.jpg", "bio": "A short bio paragraph." },
+  { "name": "Pastor Kayode Olarinre", "title": "Deputy General Overseer", "photo": "/assets/img/dgo.jpg" }
+]
 ```
 
 **To add a photo for a leader:**
@@ -312,17 +309,7 @@ Open `_data/leadership.yml`.
 Social links work at **three levels**:
 
 ### 1. Site-wide (footer — appears on every page)
-Edit `_config.yml` under the `social:` section:
-
-```yaml
-social:
-  facebook: "https://facebook.com/GBMFamily"
-  instagram: "https://instagram.com/gbmfamily"
-  youtube: "https://youtube.com/@GBMMedia"
-  twitter: ""       # leave blank to hide
-  tiktok: ""
-  whatsapp: ""
-```
+Console → **Site settings → Social media**, or edit the `social` block in `_data/settings.json` (leave a value as `""` to hide it).
 
 ### 2. Per-assembly
 Add to the assembly's `.md` file:
@@ -387,21 +374,18 @@ The map section only appears on the page when `map_embed` is filled in.
 
 ## How to update site-wide settings
 
-Open `_config.yml` to change:
+`_config.yml` keeps the build settings: `title`, `tagline`, `description` and `url`. Everything else is in `_data/settings.json` (console → **Site settings**):
 
 | Setting | What it controls |
 |---|---|
-| `title` | Site name shown in browser tab and navbar |
-| `tagline` | Subtitle (currently "Preach, Teach, Disciple") |
-| `description` | Meta description for search engines |
-| `url` | The site's domain (`https://gbmfamily.org`) |
-| `church.email` | Email shown in footer |
-| `church.youtube` | YouTube channel link |
+| `church.email`, `church.phone` | Contact shown in footer and on About |
+| `church.youtube` | YouTube channel link (Watch button) |
 | `church.address` | HQ address shown in footer |
 | `church.founded` | Year founded (shown in footer) |
 | `social.*` | Site-wide social media links |
-
-After editing `_config.yml`, push to GitHub and the whole site updates.
+| `announcement.*` | Optional red bar above the menu on every page |
+| `family_sites` | Hymns of Grace, GBMSF and any other GBM site: home page cards, footer, and the menu when `show_in_nav` is true |
+| `hymns.*` | The hymn of the day and hymn search box on the home page |
 
 ---
 
@@ -429,8 +413,11 @@ gbm-website/
 ├── _posts/                 ← Announcements (date-named, e.g. 2026-09-01-title.md)
 │
 ├── _data/
-│   ├── leadership.yml      ← National leadership team
-│   └── weekly_schedule.yml ← Regular weekly programme schedule
+│   ├── settings.json       ← Contact, social, announcement, family sites, hymns box
+│   ├── home.json           ← Home page words
+│   ├── about.json          ← About page words
+│   ├── leadership.json     ← National leadership team
+│   └── weekly_schedule.json← Regular weekly programme schedule
 │
 ├── _layouts/               ← Page templates — DO NOT EDIT
 │   ├── default.html        ← Master shell (navbar, footer)
@@ -508,13 +495,13 @@ gbm-website/
 
 ## Things still to complete
 
-- [ ] Add photos for Deputy GO and all AGOs (`_data/leadership.yml`)
+- [ ] Add photos for Deputy GO and all AGOs (`_data/leadership.json` or the console)
 - [ ] Add Google Maps embeds for: Ibadan, Oba, Ilupeju, Solution, Bethel assemblies
 - [ ] Add banner images for: Women of Grace, Aquila & Priscilla, Bride of the Lord fellowships
 - [ ] Fill in pastor names for all assemblies that say "To Be Updated"
 - [ ] Add assembly-level social media links where available
 - [ ] Upload banner photos for each assembly page
-- [ ] Set up site-wide social media (Facebook, Instagram) in `_config.yml`
+- [ ] Set up site-wide social media (Facebook, Instagram) in `_data/settings.json` or the console
 
 ---
 

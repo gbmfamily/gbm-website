@@ -13,23 +13,9 @@ description: "A dynamic church proclaiming the Word of God — making disciples 
 url: "https://gbmfamily.org"
 baseurl: ""
 
-# Church contact info (used in footer and contact sections)
-church:
-  email: "info@gbmfamily.org"
-  youtube: "https://youtube.com/@GBMMedia"
-  address: "No. 1, Grace Bible Mission Street, Oke-Oniti, Osogbo, Osun State, Nigeria"
-  founded: "1987"
-
-# ── Social media (site-wide) ─────────────────────────────────
-# Add the full URL for each platform GBM is on.
-# Leave blank or remove any platform that doesn't apply.
-social:
-  facebook: "https://facebook.com/GBMFamily"
-  instagram: "https://instagram.com/gbmfamily"
-  youtube: "https://youtube.com/@GBMMedia"
-  twitter: ""
-  tiktok: ""
-  whatsapp: ""
+# Church contact details, social links, the announcement bar and the
+# links to other GBM sites (Hymns, GBMSF) live in _data/settings.json,
+# so the console at /admin/ can edit them.
 
 # ── Collections ──────────────────────────────────────────────
 # These tell Jekyll to treat _assemblies/, _fellowships/, and
@@ -75,6 +61,12 @@ defaults:
     values:
       layout: programme
 
+  # The console at /admin/ stays out of the sitemap
+  - scope:
+      path: "admin"
+    values:
+      sitemap: false
+
 # ── Theme ────────────────────────────────────────────────────
 # Explicitly set no remote theme — we use our own layouts
 theme: null
@@ -85,6 +77,13 @@ highlighter: rouge
 permalink: pretty
 
 # Plugins (GitHub Pages supports these natively — no extra install needed)
+exclude:
+  - README.md
+  - docs/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+
 plugins:
   - jekyll-feed
   - jekyll-seo-tag

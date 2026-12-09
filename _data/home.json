@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "eyebrow": "Grace Bible Mission",
+    "title": "Bringing Many",
+    "highlight": "Sons to Glory",
+    "scripture": "Hebrews 2:10",
+    "text": "A dynamic church proclaiming the Word of God — making disciples for our Lord Jesus Christ by Exalting God, Encouraging believers, Equipping Christians, and Evangelizing the World.",
+    "primary_label": "Find an Assembly",
+    "primary_link": "/assemblies/",
+    "secondary_label": "About GBM",
+    "secondary_link": "/about/",
+    "image": "/assets/img/church-image.jpeg"
+  },
+  "motto": "Preach · Teach · Disciple",
+  "pillars": [
+    {
+      "title": "Exalt God",
+      "text": "We gather to worship God in spirit and in truth — every service, every song, every prayer is an act of surrender to the King of Kings."
+    },
+    {
+      "title": "Equip Believers",
+      "text": "We are committed to building believers to maturity in Christ — through the Word, the Spirit, and meaningful community."
+    },
+    {
+      "title": "Evangelise the World",
+      "text": "From Osogbo to the ends of the earth — we exist to plant Acts-of-the-Apostles churches and reach every soul with the gospel."
+    }
+  ],
+  "schedule_intro": "Join us every week for worship, the Word, and fellowship. All are welcome.",
+  "connect": {
+    "title": "Join the GBM Family",
+    "text": "Stay updated with our latest messages, events and announcements. Connect with us on YouTube for sermons and programmes."
+  }
+}

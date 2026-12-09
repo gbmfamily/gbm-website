@@ -6,28 +6,33 @@ subtitle: Grace Bible Mission — a church rooted in the Word, Spirit-filled, an
 permalink: /about/
 ---
 
+{% assign about = site.data.about %}
+{% comment %} The words on this page come from _data/about.json (console: "About & beliefs"). {% endcomment %}
+
 <!-- Vision & Mission -->
 <section class="section">
-  <div class="about-vision-mission reveal">
-    <div class="vm-card vm-vision">
+  <div class="container">
+  <div class="about-vision-mission">
+    <div class="vm-card vm-vision reveal">
       <h3>Our Vision</h3>
-      <blockquote>Bringing Many Sons to Glory</blockquote>
-      <cite>Hebrews 2:10</cite>
+      <blockquote>{{ about.vision.text }}</blockquote>
+      <cite>{{ about.vision.reference }}</cite>
     </div>
-    <div class="vm-card vm-mission">
+    <div class="vm-card vm-mission reveal" style="--delay:90ms">
       <h3>Our Mission</h3>
-      <blockquote>Make disciples for our Lord Jesus Christ</blockquote>
-      <cite>By Exalting God · Encouraging Believers · Equipping Christians · Evangelizing the World</cite>
+      <blockquote>{{ about.mission.text }}</blockquote>
+      <cite>{{ about.mission.detail }}</cite>
     </div>
+  </div>
   </div>
 </section>
 
 <!-- Motto -->
-<section style="background:var(--passion-red);padding:32px 0;text-align:center;">
+<section class="motto-band">
   <div class="container">
-    <span class="eyebrow" style="color:rgba(255,255,255,0.6);">Our Motto</span>
-    <h2 style="color:white;font-size:2.5rem;letter-spacing:0.2em;">PREACH · TEACH · DISCIPLE</h2>
-    <p style="color:rgba(255,255,255,0.75);margin-top:8px;margin-bottom:0;">Colossians 1:28 · II Timothy 2:2</p>
+    <span class="eyebrow">Our Motto</span>
+    <h2>{{ about.motto.text }}</h2>
+    <p>{{ about.motto.reference }}</p>
   </div>
 </section>
 
@@ -38,19 +43,13 @@ permalink: /about/
       <span class="eyebrow">What We Believe</span>
       <h2>Core Beliefs</h2>
     </div>
-    <div class="beliefs-grid reveal">
-      <div class="belief-card">
-        <h3>Grace & Salvation</h3>
-        <p>We believe that the grace of God leads every soul to salvation — freely given, undeserved, and transforming.</p>
+    <div class="beliefs-grid">
+      {% for belief in about.beliefs %}
+      <div class="belief-card reveal" style="--delay:{{ forloop.index0 | times: 90 }}ms">
+        <h3>{{ belief.title }}</h3>
+        <p>{{ belief.text }}</p>
       </div>
-      <div class="belief-card">
-        <h3>Sanctification</h3>
-        <p>We believe that God's grace does not stop at salvation but continues to sanctify the believer, setting them apart for His purposes.</p>
-      </div>
-      <div class="belief-card">
-        <h3>Service</h3>
-        <p>We believe that grace compels us to serve — in the church, in the community, and in every sphere of life.</p>
-      </div>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -63,13 +62,7 @@ permalink: /about/
       <h2>Statement of Purpose</h2>
     </div>
     <div class="purpose-list reveal">
-      <div class="purpose-item"><p>To lead men to be genuinely born again — saved from sin, bondage to idolatry, false religion, selfishness, corruption and all that debarment from heaven, through the knowledge of our Lord Jesus Christ.</p></div>
-      <div class="purpose-item"><p>To build men up to grow to maturity spiritually and become Christlike at home, at work, in society and in the house of God through the fullness and indwelling power of the Holy Spirit.</p></div>
-      <div class="purpose-item"><p>To lead men to walk in dominion over every demonic influence and power through the supernatural power of God, so as to enjoy the full benefits of the gospel.</p></div>
-      <div class="purpose-item"><p>To train and equip men to fulfil the Great Commission — evangelising the world for Christ and receiving eternal reward.</p></div>
-      <div class="purpose-item"><p>To plant Acts-of-the-Apostles churches — Grace Bible Churches — through the whole world before our Lord returns, beginning from Osogbo and widening therefrom in ripples through Osun State, Nigeria, Africa and the World.</p></div>
-      <div class="purpose-item"><p>To prepare men without spot or wrinkle for the glorious appearing of our Lord from heaven, that they may enjoy the Kingdom of God forever.</p></div>
-      <div class="purpose-item"><p>To glorify God in worship, in ministry and in all we do.</p></div>
+      {% for item in about.purpose %}<div class="purpose-item"><p>{{ item }}</p></div>{% endfor %}
     </div>
   </div>
 </section>
@@ -150,15 +143,7 @@ permalink: /about/
       <h2>Our History</h2>
     </div>
     <div class="history-section reveal">
-      <p>The history of Grace Bible Mission cannot be complete without reference to Ebenezer Baptist Church, Osogbo — from which the majority of the pioneering members emerged.</p>
-
-      <p>Grace Bible Mission, formerly known as Grace Baptist Church, with her headquarters at No. 1, Grace Bible Mission Street, Oke-Oniti, Osogbo, was inaugurated on <strong>April 12, 1987</strong>. The birth of the church was not pre-planned but borne out of a leadership crisis between Ebenezer Baptist Church and Union Baptist Church, Osogbo (the mother church). What began in persecution and division became, by the grace of God, a thriving church committed to the Word.</p>
-
-      <p>On April 12, 1987 — during a church business meeting — the majority of the church officers tendered letters of resignation and resolved that it was better to separate in peace. Grace Baptist Church (Fundamental, Independent), Osogbo was born that very evening, with 254 people in attendance at the inaugural worship service. Brother Julius O. Ogunlokola, now the General Overseer, officiated.</p>
-
-      <p>Two acres of land were acquired for the permanent site on January 21, 1990. The foundation of the 2,500-capacity headquarters auditorium was laid on Saturday, June 24, 1989 — completed in nine months, beginning with only two thousand naira in the church's account. To the glory of God, she was not put to shame.</p>
-
-      <p>On August 27, 1992, the Federal Ministry of Internal Affairs granted final approval for the church's registration. Today, Grace Bible Mission stands as a testament to what God can do when a people resolves to stand for His Word — growing from 254 founding members to a family of assemblies, fellowships, and disciples reaching across Nigeria and beyond.</p>
+      {{ about.history | markdownify }}
     </div>
   </div>
 </section>
@@ -169,15 +154,18 @@ permalink: /about/
     <div class="text-center" style="margin-bottom:40px;">
       <span class="eyebrow">Get in Touch</span>
       <h2>Visit Us</h2>
-      <p style="color:var(--text-light);max-width:480px;margin:12px auto 16px;">Our doors are always open. Find an assembly near you or reach us at our headquarters in Osogbo.</p>
-      <p style="color:var(--text-light);margin-bottom:8px;">📍 {{ site.church.address }}</p>
-      {% if site.church.email %}<p><a href="mailto:{{ site.church.email }}">{{ site.church.email }}</a></p>{% endif %}
+      <p style="color:var(--text-light);max-width:480px;margin:12px auto 16px;">{{ about.contact.text }}</p>
+      <p style="color:var(--text-light);margin-bottom:8px;">📍 {{ site.data.settings.church.address }}</p>
+      {% if site.data.settings.church.email and site.data.settings.church.email != "" %}<p><a href="mailto:{{ site.data.settings.church.email }}">{{ site.data.settings.church.email }}</a></p>{% endif %}
+      {% if site.data.settings.church.phone and site.data.settings.church.phone != "" %}<p><a href="tel:{{ site.data.settings.church.phone }}">{{ site.data.settings.church.phone }}</a></p>{% endif %}
       <div style="margin-top:24px;">
-        <a href="/assemblies/" class="btn btn-primary">Find an Assembly Near You</a>
+        <a href="{{ '/assemblies/' | relative_url }}" class="btn btn-primary">Find an Assembly Near You</a>
       </div>
     </div>
+    {% if about.contact.map_embed and about.contact.map_embed != "" %}
     <div class="map-container" style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--light-gray);">
-      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.9609019546538!2d4.557968973578253!3d7.793964507100201!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103787d78372bea3%3A0xe170bca9cbbc5d55!2sGrace%20Bible%20Mission%20Headquarters!5e0!3m2!1sen!2sza!4v1787755401546!5m2!1sen!2sza" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      {{ about.contact.map_embed }}
     </div>
+    {% endif %}
   </div>
 </section>

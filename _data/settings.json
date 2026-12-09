@@ -1,0 +1,48 @@
+{
+  "church": {
+    "email": "info@gbmfamily.org",
+    "phone": "",
+    "address": "No. 1, Grace Bible Mission Street, Oke-Oniti, Osogbo, Osun State, Nigeria",
+    "founded": "1987",
+    "youtube": "https://youtube.com/@GBMMedia"
+  },
+  "social": {
+    "facebook": "https://facebook.com/GBMFamily",
+    "instagram": "https://instagram.com/gbmfamily",
+    "youtube": "https://youtube.com/@GBMMedia",
+    "twitter": "",
+    "tiktok": "",
+    "whatsapp": ""
+  },
+  "announcement": {
+    "show": false,
+    "text": "",
+    "link": "",
+    "link_text": ""
+  },
+  "family_sites": [
+    {
+      "name": "Hymns of Grace",
+      "url": "https://hymns.gbmfamily.org",
+      "description": "Every hymn in our hymnal, searchable on your phone. Sing along in service or at home.",
+      "label": "Open the hymnal",
+      "show_in_nav": true,
+      "nav_label": "Hymns"
+    },
+    {
+      "name": "GBM Students Fellowship",
+      "url": "https://gbmsf.org",
+      "description": "Grace Bible Mission Students Fellowship: chapters on campuses, meeting times and leaders.",
+      "label": "Visit gbmsf.org",
+      "show_in_nav": false,
+      "nav_label": "GBMSF"
+    }
+  ],
+  "hymns": {
+    "show_on_home": true,
+    "site_url": "https://hymns.gbmfamily.org",
+    "api_url": "https://hymns.gbmfamily.org/api",
+    "hymn_page": "https://hymns.gbmfamily.org/hymns/{n}/",
+    "search_page": "https://hymns.gbmfamily.org/search/?q={q}"
+  }
+}

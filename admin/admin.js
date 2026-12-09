@@ -126,6 +126,7 @@
     }, function () { throw new Error('Could not reach GitHub. Check the internet connection.'); });
   }
   function friendly(e) {
+    if (/workflow/i.test(e.message || '')) return 'GitHub refused because this update changes the build settings (.github/workflows). Edit the key at github.com/settings/personal-access-tokens, add "Workflows: Read and write" for this repository, then try again.';
     if (e.status === 401) return 'GitHub did not accept the key. It may be mistyped or expired. Make a new key and connect again.';
     if (e.status === 404) return 'Repository not found for this key. Check the owner and name, and that the key was given access to this repository.';
     if (e.status === 403) return 'GitHub refused: the key does not have "Contents: Read and write" for this repository. (' + e.message + ')';
@@ -140,6 +141,9 @@
   var images = [];        // image paths in the repo
   var uploads = {};       // path -> { b64, dataUrl } (not kept in drafts)
   var route = { page: 'home' };
+  var siteVersion = { version: '0.0.0', installed: [] };
+  var emptyRepo = false;
+  var pendingUpdate = null; // { pkg, rows, fileName }
 
   function emptyState() { var o = { data: {}, col: {} }; Object.keys(S.collections).forEach(function (c) { o.col[c] = {}; }); return o; }
 
@@ -151,7 +155,14 @@
       if (!repo.permissions || !repo.permissions.push) {
         var e = new Error('This key can read the repository but cannot publish. Give it "Contents: Read and write".'); throw e;
       }
-      return gh('GET', '/{repo}/git/ref/heads/' + encodeURIComponent(rc.branch));
+      return gh('GET', '/{repo}/git/ref/heads/' + encodeURIComponent(rc.branch)).catch(function (e) {
+        if (e.status !== 404 && e.status !== 409) throw e;
+        // Empty repository: make a first commit so there is something to build on
+        return gh('PUT', '/{repo}/contents/site-version.json', {
+          message: 'Start the site', branch: rc.branch,
+          content: btoa(serializeJson({ version: '0.0.0', installed: [] }))
+        }).then(function () { emptyRepo = true; return gh('GET', '/{repo}/git/ref/heads/' + encodeURIComponent(rc.branch)); });
+      });
     }).then(function (ref) {
       return gh('GET', '/{repo}/git/commits/' + ref.object.sha).then(function (c) { return { commit: ref.object.sha, tree: c.tree.sha }; });
     }).then(function (b) {
@@ -164,6 +175,7 @@
       base = b;
       images = Object.keys(b.entries).filter(function (p) { return /^assets\/img\/.+\.(jpe?g|png|gif|webp|svg)$/i.test(p); }).sort();
       var wanted = Object.keys(b.entries).filter(function (p) {
+        if (p === 'site-version.json') return true;
         if (Object.keys(S.data).some(function (k) { return S.data[k].file === p; })) return true;
         return Object.keys(S.collections).some(function (c) { var d = S.collections[c].dir + '/'; return p.indexOf(d) === 0 && /\.md$/.test(p) && p.slice(d.length).indexOf('/') === -1; });
       });
@@ -171,11 +183,13 @@
         return gh('GET', '/{repo}/git/blobs/' + b.entries[p]).then(function (blob) { return [p, b64ToText(blob.content)]; });
       }));
     }).then(function (files) {
+      siteVersion = { version: '0.0.0', installed: [] };
       var o = emptyState();
       var problems = [];
       files.forEach(function (f) {
         var p = f[0], text = f[1];
         try {
+          if (p === 'site-version.json') { siteVersion = JSON.parse(text); return; }
           var dk = Object.keys(S.data).filter(function (k) { return S.data[k].file === p; })[0];
           if (dk) { o.data[dk] = JSON.parse(text); return; }
           var ck = Object.keys(S.collections).filter(function (c) { return p.indexOf(S.collections[c].dir + '/') === 0; })[0];
@@ -189,6 +203,8 @@
       if (problems.length) toast('Some files could not be read and will not be edited: ' + problems.join('; '), 'error');
       offerDraft();
       if (!changes().length) store.del('draft');
+      if (emptyRepo || !Object.keys(o.col.assemblies).length && !siteVersion.installed.length) route = { page: 'updates' };
+      emptyRepo = false;
       render();
     });
   }
@@ -311,7 +327,7 @@
     { group: 'Pages', items: [{ page: 'data:home' }, { page: 'data:about' }] },
     { group: 'Every week', items: [{ page: 'data:weekly_schedule' }, { page: 'col:programmes' }] },
     { group: 'Church', items: [{ page: 'col:assemblies' }, { page: 'col:fellowships' }, { page: 'data:leadership' }] },
-    { group: 'Website', items: [{ page: 'data:settings' }, { page: 'photos', label: 'Photos', icon: '🖼️' }] }
+    { group: 'Website', items: [{ page: 'data:settings' }, { page: 'photos', label: 'Photos', icon: '🖼️' }, { page: 'updates', label: 'Updates', icon: '⬆️' }] }
   ];
   function navInfo(it) {
     if (it.label) return it;
@@ -356,6 +372,7 @@
     var parts = route.page.split(':');
     if (route.page === 'home') pageHome(main);
     else if (route.page === 'photos') pagePhotos(main);
+    else if (route.page === 'updates') pageUpdates(main);
     else if (parts[0] === 'data') pageData(main, parts[1]);
     else if (parts[0] === 'col' && route.item) pageItem(main, parts[1], route.item);
     else if (parts[0] === 'col') pageCollection(main, parts[1]);
@@ -374,6 +391,7 @@
       var i = navInfo(it), parts = i.page.split(':'), sub = '';
       if (parts[0] === 'col') sub = Object.keys(work.col[parts[1]]).length + ' pages';
       if (i.page === 'photos') sub = images.length + ' photos';
+      if (i.page === 'updates') sub = 'Version ' + siteVersion.version;
       cards.appendChild(h('button', { class: 'tile', onclick: function () { go(i.page); } }, h('span', { class: 'ico big', text: i.icon }), h('strong', { text: i.label }), sub ? h('span', { class: 'muted', text: sub }) : null));
     }); });
     main.appendChild(cards);
@@ -632,6 +650,215 @@
       };
       fr.readAsDataURL(file);
     });
+  }
+
+  // ── Updates: install code changes from a .gbm file ─────────
+  function bytesOf(f) {
+    if (f.encoding === 'base64') {
+      var bin = atob(String(f.content).replace(/\s/g, '')), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return u;
+    }
+    return new TextEncoder().encode(f.content);
+  }
+  function blobSha(bytes) { // same as `git hash-object`
+    var head = new TextEncoder().encode('blob ' + bytes.length + '\0');
+    var all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length);
+    return crypto.subtle.digest('SHA-1', all).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function cmpVer(a, b) {
+    a = String(a || '0').split('.').map(Number); b = String(b || '0').split('.').map(Number);
+    for (var i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
+    return 0;
+  }
+  function isContentPath(p) { return (CFG.contentPaths || []).some(function (r) { return r.test(p); }); }
+  var STATUS = {
+    'new': { label: 'New', tick: true },
+    same: { label: 'Already up to date', tick: false, lock: true },
+    update: { label: 'Update', tick: true },
+    conflict: { label: 'You changed this since', tick: false },
+    content: { label: 'Your content: kept', tick: false },
+    remove: { label: 'Remove', tick: true }
+  };
+
+  function readUpdateFile(file) {
+    return file.text().then(function (txt) {
+      var pkg;
+      try { pkg = JSON.parse(txt); } catch (e) { throw new Error('This is not an update file (it could not be read).'); }
+      if (!pkg || pkg.format !== CFG.updateFormat || !pkg.files || typeof pkg.files !== 'object') {
+        if (pkg && /gbmsf/.test(pkg.format || '')) throw new Error('This is a GBMSF update. Install it in the GBMSF console at gbmsf.org/admin/, not here.');
+        throw new Error('This is not a gbmfamily.org update file.');
+      }
+      if (!/^\d+\.\d+\.\d+$/.test(pkg.version || '')) throw new Error('The update file has no valid version number.');
+      return analyseUpdate(pkg).then(function (rows) { pendingUpdate = { pkg: pkg, rows: rows, fileName: file.name }; });
+    });
+  }
+  function analyseUpdate(pkg) {
+    var paths = Object.keys(pkg.files).sort();
+    return Promise.all(paths.map(function (p) {
+      var f = pkg.files[p];
+      return blobSha(bytesOf(f)).then(function (sha) {
+        var cur = base.entries[p];
+        var st = cur === undefined ? 'new' : cur === sha ? 'same' : (f.base && cur !== f.base ? 'conflict' : 'update');
+        // Never replace the owner's content silently: an existing content file that
+        // the update did not start from is kept unless they tick it.
+        if (st === 'update' && isContentPath(p) && (!f.base || cur !== f.base)) st = 'content';
+        return { path: p, status: st, tick: STATUS[st].tick };
+      });
+    })).then(function (rows) {
+      (pkg['delete'] || []).forEach(function (p) {
+        if (base.entries[p] !== undefined && !pkg.files[p]) rows.push({ path: p, status: 'remove', tick: !isContentPath(p) });
+      });
+      return rows;
+    });
+  }
+  function versionChecks(pkg) {
+    var installed = siteVersion.installed && siteVersion.installed.length > 0;
+    return {
+      older: installed && !pkg.full && cmpVer(pkg.version, siteVersion.version) <= 0,
+      needs: pkg.requires && cmpVer(siteVersion.version, pkg.requires) < 0 && !(pkg.full)
+    };
+  }
+  function installUpdate(u) {
+    var rc = repoCfg(), pkg = u.pkg;
+    var picked = u.rows.filter(function (r) { return r.tick && r.status !== 'same'; });
+    return gh('GET', '/{repo}/git/ref/heads/' + encodeURIComponent(rc.branch)).then(function (ref) {
+      var head = ref.object.sha;
+      return gh('GET', '/{repo}/git/commits/' + head).then(function (c) {
+        var tree = [], queue = picked.slice(), done = 0;
+        var nv = cmpVer(pkg.version, siteVersion.version) > 0 ? pkg.version : siteVersion.version;
+        var sv = { version: nv, installed: (siteVersion.installed || []).concat([{ version: pkg.version, title: pkg.title || '', installedAt: new Date().toISOString(), files: picked.length }]) };
+        function worker() {
+          var r = queue.shift();
+          if (!r) return Promise.resolve();
+          if (r.status === 'remove') { tree.push({ path: r.path, mode: '100644', type: 'blob', sha: null }); return worker(); }
+          var f = pkg.files[r.path];
+          return gh('POST', '/{repo}/git/blobs', { content: f.content, encoding: f.encoding === 'base64' ? 'base64' : 'utf-8' }).then(function (b) {
+            tree.push({ path: r.path, mode: f.mode || '100644', type: 'blob', sha: b.sha });
+            done++; progress(done, picked.length);
+            return worker();
+          });
+        }
+        var workers = []; for (var i = 0; i < 4; i++) workers.push(worker());
+        return Promise.all(workers).then(function () {
+          return gh('POST', '/{repo}/git/blobs', { content: serializeJson(sv), encoding: 'utf-8' });
+        }).then(function (b) {
+          tree.push({ path: 'site-version.json', mode: '100644', type: 'blob', sha: b.sha });
+          return gh('POST', '/{repo}/git/trees', { base_tree: c.tree.sha, tree: tree });
+        }).then(function (t) {
+          return gh('POST', '/{repo}/git/commits', { message: 'Install update ' + pkg.version + ': ' + (pkg.title || ''), tree: t.sha, parents: [head] });
+        }).then(function (nc) {
+          return gh('PATCH', '/{repo}/git/refs/heads/' + encodeURIComponent(rc.branch), { sha: nc.sha });
+        });
+      });
+    }).then(function () {
+      clearTimeout(draftTimer); store.del('draft');
+      var just = { version: pkg.version, title: pkg.title, files: picked.length };
+      pendingUpdate = null;
+      return load().then(function () { route = { page: 'updates', justInstalled: just }; render(); });
+    });
+  }
+  var progressEl = null;
+  function progress(n, total) { if (progressEl) progressEl.textContent = 'Sending files to GitHub… ' + n + ' of ' + total; }
+
+  function miniMarkdown(md) {
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var inline = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>'); };
+    return String(md || '').trim().split(/\n{2,}/).map(function (block) {
+      var lines = block.split('\n');
+      if (lines.every(function (l) { return /^\s*[-*] /.test(l); })) return '<ul>' + lines.map(function (l) { return '<li>' + inline(l.replace(/^\s*[-*] /, '')) + '</li>'; }).join('') + '</ul>';
+      if (/^#+ /.test(lines[0])) return '<h3>' + inline(lines[0].replace(/^#+ /, '')) + '</h3>' + (lines.length > 1 ? '<p>' + lines.slice(1).map(inline).join('<br>') + '</p>' : '');
+      return '<p>' + lines.map(inline).join('<br>') + '</p>';
+    }).join('');
+  }
+
+  function downloadBackup() {
+    var files = {};
+    Object.keys(S.data).forEach(function (k) { files[S.data[k].file] = serializeJson(orig.data[k]); });
+    Object.keys(S.collections).forEach(function (c) { Object.keys(orig.col[c]).forEach(function (p) { files[p] = serializeMd(orig.col[c][p]); }); });
+    var media = Object.keys(base.entries).filter(function (p) { return /^assets\/img\//.test(p); });
+    var blob = new Blob([JSON.stringify({ format: 'gbm-backup', created: new Date().toISOString(), version: siteVersion.version, files: files, media: media }, null, 1)], { type: 'application/json' });
+    var a = h('a', { href: URL.createObjectURL(blob), download: 'gbmfamily-content-' + new Date().toISOString().slice(0, 10) + '.json' });
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  function pageUpdates(main) {
+    var dirty = changes().length > 0;
+    var first = !siteVersion.installed || !siteVersion.installed.length;
+    main.appendChild(pageHead('Updates', first ? 'Install the website: choose the install file you were sent (gbm-website-install-….gbm).' : 'Install improvements to the website from an update file (.gbm) you were sent. You see every file before anything changes.'));
+
+    if (route.justInstalled) {
+      var j = route.justInstalled;
+      main.appendChild(h('section', { class: 'panel ok-panel' }, h('h2', { text: 'Installed ' + j.version }),
+        h('p', { text: (j.title ? j.title + '. ' : '') + j.files + ' file' + (j.files === 1 ? '' : 's') + ' saved to GitHub as one commit.' }),
+        h('p', {}, 'The website rebuilds in about 2 minutes. Watch the Actions tab turn green on ', h('a', { href: 'https://github.com/' + repoCfg().owner + '/' + repoCfg().repo + '/actions', target: '_blank', rel: 'noopener', text: 'GitHub' }), ', then press Ctrl+Shift+R (Cmd+Shift+R on a Mac) on this page to load the new console.')));
+      route.justInstalled = null;
+    }
+
+    var picker = h('input', { type: 'file', accept: CFG.updateExtension + ',.json', class: 'hidden', onchange: function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      readUpdateFile(f).then(function () { render(); }, function (err) { toast(err.message, 'error'); });
+      e.target.value = '';
+    }});
+    var openBox = h('section', { class: 'panel' },
+      h('div', { class: 'row', style: null },
+        h('div', { class: 'grow' }, h('h2', { text: 'Installed version: ' + siteVersion.version }),
+          dirty ? h('p', { class: 'warn', text: 'You have unpublished edits. Publish them (or undo them on the Home screen) before installing an update, so they are not lost.' }) : h('p', { class: 'muted', text: 'Open the update file to see what it changes.' })),
+        h('button', { class: 'btn primary', disabled: dirty, onclick: function () { picker.click(); }, text: first ? 'Choose the install file…' : 'Open an update file…' }), picker));
+    main.appendChild(openBox);
+
+    if (pendingUpdate && !dirty) main.appendChild(updateReview(pendingUpdate));
+
+    var hist = (siteVersion.installed || []).slice().reverse();
+    main.appendChild(h('section', { class: 'panel' }, h('h2', { text: 'History' }),
+      hist.length ? h('ul', { class: 'changes' }, hist.map(function (x) {
+        return h('li', {}, h('span', { class: 'tag', text: x.version }), h('span', { class: 'grow', text: x.title || '' }), h('span', { class: 'muted small', text: new Date(x.installedAt).toLocaleDateString() + ' · ' + x.files + ' files' }));
+      })) : h('p', { class: 'muted', text: 'No updates installed yet.' })));
+
+    main.appendChild(h('section', { class: 'panel subtle' }, h('h2', { text: 'Send your content to the developer' }),
+      h('p', { class: 'muted', text: 'When asked for it, download a copy of the website content (pages, assemblies, fellowships, programmes, settings) and send the file. It contains no keys or passwords.' }),
+      h('button', { class: 'btn ghost', onclick: downloadBackup, text: 'Download a copy of the content' })));
+  }
+
+  function updateReview(u) {
+    var pkg = u.pkg, vc = versionChecks(pkg);
+    var count = h('span', { class: 'muted' });
+    var installBtn = h('button', { class: 'btn primary' });
+    function recount() {
+      var n = u.rows.filter(function (r) { return r.tick && r.status !== 'same'; }).length;
+      count.textContent = n + ' of ' + u.rows.length + ' files will be written';
+      installBtn.textContent = 'Install ' + pkg.version;
+      installBtn.disabled = !!vc.needs || n === 0;
+    }
+    var order = { conflict: 0, content: 1, 'new': 2, update: 3, remove: 4, same: 5 };
+    var rows = u.rows.slice().sort(function (a, b) { return order[a.status] - order[b.status] || a.path.localeCompare(b.path); });
+    var counts = {}; rows.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
+    var list = h('ul', { class: 'upd-list' }, rows.map(function (r) {
+      var cb = h('input', { type: 'checkbox', checked: r.tick, disabled: STATUS[r.status].lock, onchange: function (e) { r.tick = e.target.checked; recount(); } });
+      return h('li', { class: 'st-' + r.status }, h('label', {}, cb, h('code', { text: r.path }), h('span', { class: 'tag st', text: STATUS[r.status].label })));
+    }));
+    installBtn.addEventListener('click', function () {
+      if (!confirm('Install ' + pkg.version + ' now? The chosen files are saved to GitHub as one commit and the website rebuilds.')) return;
+      installBtn.disabled = true; installBtn.textContent = 'Installing…';
+      installUpdate(u).catch(function (err) { recount(); toast(friendly(err), 'error'); if (progressEl) progressEl.textContent = ''; });
+    });
+    progressEl = h('p', { class: 'muted small' });
+    var box = h('section', { class: 'panel upd' },
+      h('div', { class: 'upd-head' }, h('span', { class: 'tag', text: (pkg.full ? 'Full install ' : 'Update ') + pkg.version }),
+        h('h2', { text: pkg.title || ('Update ' + pkg.version) }),
+        h('p', { class: 'muted small', text: 'Made ' + (pkg.created ? new Date(pkg.created).toLocaleString() : '?') + (pkg.requires ? ' · needs ' + pkg.requires + ' or later' : '') + ' · file: ' + u.fileName })),
+      vc.needs ? h('div', { class: 'alert', text: 'This update needs version ' + pkg.requires + ' or later first. You have ' + siteVersion.version + '. Install the earlier updates in order, then this one.' }) : null,
+      vc.older ? h('div', { class: 'warnbox', text: 'You already have version ' + siteVersion.version + ', so you may already have this. You can still install it, for example to repair files.' }) : null,
+      pkg.notes ? h('div', { class: 'notes', html: miniMarkdown(pkg.notes) }) : null,
+      h('p', { class: 'small' }, Object.keys(counts).map(function (k) { return h('span', { class: 'tag st-' + k + ' chip', text: counts[k] + ' ' + STATUS[k].label.toLowerCase() }); })),
+      counts.conflict || counts.content ? h('p', { class: 'help', text: 'Unticked files keep what is on the website now. "Your content" files are your pages and settings; "You changed this since" means the file was edited after this update was made. Tick one only if you want the version from the update.' }) : null,
+      h('details', { open: rows.length <= 40 }, h('summary', { text: 'Show all ' + rows.length + ' files' }), list),
+      h('div', { class: 'row end' }, count, h('button', { class: 'btn ghost', onclick: function () { pendingUpdate = null; render(); }, text: 'Cancel' }), installBtn),
+      progressEl);
+    recount();
+    return box;
   }
 
   // ── Publish dialog ─────────────────────────────────────────

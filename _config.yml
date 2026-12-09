@@ -80,6 +80,9 @@ permalink: pretty
 exclude:
   - README.md
   - docs/
+  - tools/
+  - dist/
+  - site-version.json
   - Gemfile
   - Gemfile.lock
   - vendor/

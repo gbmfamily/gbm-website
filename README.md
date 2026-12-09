@@ -6,7 +6,7 @@ A Jekyll-powered website for Grace Bible Mission National — hosted on GitHub P
 
 ---
 
-> **New (December 2026): the GBM Console.** Most content can now be edited without touching files, at **https://gbmfamily.org/admin/**. It saves straight to this repository and the site rebuilds itself. First-time setup (repository, GitHub Pages, the console key, DNS) is in **[docs/SETUP.md](docs/SETUP.md)**. The file-by-file instructions below still work for anyone who prefers editing files directly.
+> **New (December 2026): the GBM Console.** Most content can now be edited without touching files, at **https://gbmfamily.org/admin/**. It saves straight to this repository and the site rebuilds itself. First-time setup (repository, GitHub Pages, the console key, DNS) is in **[docs/SETUP.md](docs/SETUP.md)**. Improvements arrive as `.gbm` update files installed from **Console → Updates** ([docs/UPDATES.md](docs/UPDATES.md)); developers see [docs/RELEASING.md](docs/RELEASING.md). The file-by-file instructions below still work for anyone who prefers editing files directly.
 >
 > What moved: the weekly schedule, national leadership, home page words, About page words and site settings (contact, social media, announcement bar, links to Hymns of Grace and GBMSF) are now **JSON files in `_data/`**: `weekly_schedule.json`, `leadership.json`, `home.json`, `about.json`, `settings.json`. They hold the same fields as before.
 

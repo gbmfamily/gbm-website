@@ -1,5 +1,6 @@
-# Changes, December 2026
+# Release 1.0.0 (December 2026)
 
+- **Updates (Console → Updates)**: installs `.gbm` update files made by `tools/make-update.js`, as one commit, with New / Update / Remove / "You changed this since" / "Your content: kept" statuses, version checks and an install history in `site-version.json`. Works on an empty repository too (first install).
 - **Console at /admin/**: edits the home page, About page, weekly programmes, programmes, assemblies, fellowships, national leadership, site settings and photos, and publishes each batch as one commit through the GitHub API. Key kept in the browser only (`gbmfamily.` prefix). See SETUP.md.
 - **Content moved to `_data/*.json`**: `home.json`, `about.json`, `settings.json` (new), `leadership.json` and `weekly_schedule.json` (were `.yml`). Church contact and social links moved from `_config.yml` to `settings.json`.
 - **Students Fellowship → gbmsf.org**: `external_url` on `_fellowships/students.md`; button on the fellowship card, in the page header, and a panel on the page.

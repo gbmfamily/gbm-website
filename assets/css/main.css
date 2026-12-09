@@ -1946,3 +1946,11 @@ a:hover > * > .card-link, a:hover .card-link { letter-spacing: 0.1em; }
 .hymn-day-note { display: inline-block; margin: -6px 0 14px; padding: 4px 12px; border-radius: 100px; background: rgba(232,65,24,0.2); color: #ffb39c; font-size: 0.8rem; font-weight: 600; }
 .hymn-day-extra { margin: 16px 0 0; color: rgba(255,255,255,0.7); font-size: 0.9rem; }
 .hymn-day-extra a { color: var(--white); font-weight: 700; }
+/* Very small phones (320–380 px): keep the brand and menu button on screen */
+@media (max-width: 380px) {
+  .nav-container { padding: 0 14px; gap: 10px; }
+  .nav-brand { gap: 8px; min-width: 0; }
+  .nav-brand img { width: 36px; height: 36px; }
+  .nav-brand span { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-toggle { flex-shrink: 0; }
+}

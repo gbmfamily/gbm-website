@@ -1,3 +1,7 @@
+# Release 1.0.2 (December 2026)
+
+- Navbar fits on 320 px phones (menu button no longer clipped).
+
 # Release 1.0.1 (December 2026)
 
 - Hymn of the day comes from hymns.gbmfamily.org/api/hymn-of-the-day.json (scheduled days first, then the published fallback rule), so both sites show the same hymn.

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "installed": [
     {
       "version": "1.0.0",
@@ -12,6 +12,12 @@
       "title": "Hymn of the day now matches the hymnal",
       "installedAt": "2026-12-09T12:06:27.697Z",
       "files": 4
+    },
+    {
+      "version": "1.0.2",
+      "title": "Menu fits on small phones",
+      "installedAt": "2026-12-09T12:07:57.348Z",
+      "files": 3
     }
   ]
 }

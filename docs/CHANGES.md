@@ -1,3 +1,7 @@
+# Release 1.0.1 (December 2026)
+
+- Hymn of the day comes from hymns.gbmfamily.org/api/hymn-of-the-day.json (scheduled days first, then the published fallback rule), so both sites show the same hymn.
+
 # Release 1.0.0 (December 2026)
 
 - **Updates (Console → Updates)**: installs `.gbm` update files made by `tools/make-update.js`, as one commit, with New / Update / Remove / "You changed this since" / "Your content: kept" statuses, version checks and an install history in `site-version.json`. Works on an empty repository too (first install).

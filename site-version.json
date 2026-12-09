@@ -1,11 +1,17 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "installed": [
     {
       "version": "1.0.0",
       "title": "The whole website (release 1.0.0)",
       "installedAt": "2026-12-09T12:04:42.045Z",
       "files": 1
+    },
+    {
+      "version": "1.0.1",
+      "title": "Hymn of the day now matches the hymnal",
+      "installedAt": "2026-12-09T12:06:27.697Z",
+      "files": 4
     }
   ]
 }

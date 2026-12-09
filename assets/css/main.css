@@ -1943,3 +1943,6 @@ a:hover > * > .card-link, a:hover .card-link { letter-spacing: 0.1em; }
   .motto-strip span { margin: 0 8px; }
   .hymn-search-row .btn { padding: 12px 16px; }
 }
+.hymn-day-note { display: inline-block; margin: -6px 0 14px; padding: 4px 12px; border-radius: 100px; background: rgba(232,65,24,0.2); color: #ffb39c; font-size: 0.8rem; font-weight: 600; }
+.hymn-day-extra { margin: 16px 0 0; color: rgba(255,255,255,0.7); font-size: 0.9rem; }
+.hymn-day-extra a { color: var(--white); font-weight: 700; }

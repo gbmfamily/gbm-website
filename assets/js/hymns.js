@@ -3,8 +3,8 @@
 // Reads the public JSON API of hymns.gbmfamily.org:
 //   {api}/index.json        list of hymns (number, titles, section)
 //   {api}/hymns/{n}.json    one hymn with its stanzas
-// Hymn of the day is the same for everyone on a given day
-// (Lagos time). If the API is unreachable, the plain link stays.
+//   {api}/hymn-of-the-day.json  the hymns site's choice for today
+// If the API is unreachable, the plain link stays.
 // ============================================================
 (function () {
   var root = document.querySelector('[data-hymns-api]');
@@ -28,19 +28,35 @@
   }
   function loadIndex() { return index ? Promise.resolve(index) : get('/index.json').then(function (d) { index = d; return d; }); }
 
-  // Day number in Africa/Lagos, so the hymn changes at local midnight
-  function lagosDay() {
-    var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    return Math.floor(Date.parse(parts + 'T00:00:00Z') / 86400000);
+  // Hymn of the day is chosen by the hymns site (api/hymn-of-the-day.json),
+  // so both sites always show the same hymn. Rule, as published there:
+  //   today (Africa/Lagos) listed in "days" → its first hymn;
+  //   otherwise number = (days since fallback.epoch * step) % count + 1.
+  function todayIn(tz) {
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: tz || 'Africa/Lagos' }); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function dayNumber(ymd) { var p = ymd.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000; }
+  function pickToday(sched) {
+    var today = todayIn(sched.timezone);
+    var day = sched.days && sched.days[today];
+    if (day && day.hymns && day.hymns.length) return { number: day.hymns[0], extra: day.hymns.slice(1), note: day.note || '' };
+    var fb = sched.fallback || {};
+    var count = Number(fb.count), step = Number(fb.step);
+    if (!count || !step || !fb.epoch) throw new Error('no fallback');
+    var d = Math.round(dayNumber(today) - dayNumber(fb.epoch));
+    return { number: (((d * step) % count) + count) % count + 1, extra: [], note: '' };
   }
 
-  function renderDay(h) {
+  function renderDay(h, pick) {
     var verse = (h.stanzas || []).filter(function (s) { return s.type === 'verse'; })[0] || (h.stanzas || [])[0];
     var en = verse && verse.en ? verse.en.slice(0, 4) : [];
     var yo = verse && verse.yo ? verse.yo.slice(0, 4) : [];
     var title = (h.title && (h.title.en || h.title.yo)) || '';
     var sub = h.title && h.title.en && h.title.yo ? h.title.yo : '';
+    var extra = (pick.extra || []).map(function (n) { return '<a href="' + esc(pageFor(n)) + '" target="_blank" rel="noopener">' + esc(n) + '</a>'; }).join(', ');
     dayEl.innerHTML =
+      (pick.note ? '<p class="hymn-day-note">' + esc(pick.note) + '</p>' : '') +
       '<div class="hymn-day-head"><span class="hymn-num">' + esc(h.number) + '</span><div>' +
       '<h3>' + esc(title) + '</h3>' + (sub ? '<p class="hymn-yo-title">' + esc(sub) + '</p>' : '') +
       (h.section && h.section.en ? '<span class="hymn-section">' + esc(h.section.en.toLowerCase()) + '</span>' : '') + '</div></div>' +
@@ -48,16 +64,15 @@
       (en.length ? '<p lang="en">' + en.map(esc).join('<br>') + '</p>' : '') +
       (yo.length ? '<p lang="yo">' + yo.map(esc).join('<br>') + '</p>' : '') +
       '</div>' +
-      '<a class="btn btn-primary" href="' + esc(pageFor(h.number, h)) + '" target="_blank" rel="noopener">Sing hymn ' + esc(h.number) + ' ↗</a>';
+      '<a class="btn btn-primary" href="' + esc(pageFor(h.number, h)) + '" target="_blank" rel="noopener">Sing hymn ' + esc(h.number) + ' ↗</a>' +
+      (extra ? '<p class="hymn-day-extra">Also today: ' + extra + '</p>' : '');
     root.classList.add('hymns-live');
   }
 
-  loadIndex().then(function (idx) {
-    var list = idx.hymns || [];
-    if (!list.length) return;
-    var pick = list[lagosDay() % list.length];
-    return get('/' + (pick.file || ('hymns/' + pick.number + '.json'))).then(renderDay);
-  }).catch(function () { /* keep the plain link */ });
+  get('/hymn-of-the-day.json').then(function (sched) {
+    var pick = pickToday(sched);
+    return get('/hymns/' + encodeURIComponent(pick.number) + '.json').then(function (h) { renderDay(h, pick); });
+  }).catch(function () { /* keep the plain "Open the Hymnal" link */ });
 
   function search(q) {
     var f = fold(q).trim();

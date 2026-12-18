@@ -122,7 +122,8 @@ permalink: /about/
           {% if leader.photo and leader.photo != "" %}
           <img src="{{ leader.photo | relative_url }}" alt="{{ leader.name }}" loading="lazy" />
           {% else %}
-          <div class="leader-initials">{{ leader.name | slice: 0 }}</div>
+          {% assign nm = leader.name | replace: "Pastor ", "" | replace: "Rev. ", "" | replace: "Rev ", "" | replace: "Dr. ", "" | replace: "Dr ", "" | replace: "Apostle ", "" | replace: "Deacon ", "" | replace: "Deaconess ", "" | split: " " %}
+          <div class="leader-initials">{{ nm.first | slice: 0 }}{% if nm.size > 1 %}{{ nm.last | slice: 0 }}{% endif %}</div>
           {% endif %}
         </div>
         <div class="leader-card-body">

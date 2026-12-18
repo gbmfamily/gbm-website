@@ -1,3 +1,8 @@
+# Release 1.2.1 (December 2026)
+
+- **Content**: national leadership. The three Assistant General Overseers with their full titles: Pastor Femi Odetunde (Missions), Pastor Femi Olunlade (Planning), Pastor Adebayo O. Obasa (Admin) & General Secretary (`_data/leadership.json`, shipped with `--with-content`).
+- About page leadership cards: centred row, initials from the name without "Pastor" (FO, not P), long titles centred.
+
 # Release 1.2.0 (December 2026)
 
 - **Featured programmes follow the date**: the home page "Upcoming Programmes" and the Programmes page highlights are worked out in the visitor's browser from `/calendar/events.json`. Past programmes drop off by themselves; ticked ones come first, then the next programmes on the calendar fill up to three (home). A programme with several dates shows its next one. Build-time fallback in Liquid when the script cannot run.

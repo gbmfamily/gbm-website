@@ -452,6 +452,7 @@
           h('span', { class: 'muted small', text: f.address || f.tagline || whenText(f) || f.dates || p.split('/').pop() }),
           h('div', { class: 'badges' },
             f.headquarters ? h('span', { class: 'tag ok', text: 'Headquarters' }) : null,
+            f.major ? h('span', { class: 'tag major', text: 'Major' }) : null,
             f.featured ? h('span', { class: 'tag ok', text: 'On home page' }) : null,
             f.external_url ? h('span', { class: 'tag', text: 'Own website' }) : null,
             status ? h('span', { class: 'tag ' + status, text: status === 'new' ? 'New' : 'Edited' }) : null))));

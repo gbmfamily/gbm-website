@@ -1,3 +1,9 @@
+# Release 1.2.0 (December 2026)
+
+- **Featured programmes follow the date**: the home page "Upcoming Programmes" and the Programmes page highlights are worked out in the visitor's browser from `/calendar/events.json`. Past programmes drop off by themselves; ticked ones come first, then the next programmes on the calendar fill up to three (home). A programme with several dates shows its next one. Build-time fallback in Liquid when the script cannot run.
+- **Major featured programme** (`major: true`, console switch): a large spotlight card with a countdown near the top of the home page (up to 2) and the Programmes page (up to 3) while it is still to come.
+- `calendar-core.js`: `featured`, `major` in normalised programmes; `nextDate`, `upcomingProgrammes`.
+
 # Release 1.1.2 (December 2026)
 
 - Programme pages on phones: body and side cards keep their side margins (the old `.programme-body { padding: 64px 0 }` removed them) and the large empty gap under the header is gone. On desktop the content now lines up with the header.

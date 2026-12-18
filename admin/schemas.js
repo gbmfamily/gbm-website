@@ -134,10 +134,11 @@
         blank: function (name) { return { name: name, tagline: '', schedule: 'Check weekly announcements for meeting dates' }; }
       },
       programmes: { dir: '_programmes', title: 'Programmes', icon: '🎉', item: 'programme', nameKey: 'title', url: '/programmes/{slug}/',
-        intro: 'Special programmes and conferences. Each one appears on the church calendar and in the calendars people subscribe to. Newest first.',
+        intro: 'Special programmes and conferences. Featured and major programmes leave the home page by themselves once they have passed. Each one appears on the church calendar and in the calendars people subscribe to. Newest first.',
         bodyLabel: 'Description', fields: [
           { k: 'title', t: 'text', l: 'Programme name', req: true },
-          { k: 'featured', t: 'bool', l: 'Show on home page' },
+          { k: 'featured', t: 'bool', l: 'Feature on the home page', h: 'Shown under "Upcoming Programmes" until its last date has passed, then it drops off by itself. When fewer than three are ticked, the next programmes on the calendar fill the places.' },
+          { k: 'major', t: 'bool', l: 'Major featured programme', h: 'A large spotlight near the top of the home page and the Programmes page, with a countdown, until it has passed. Use it for the one or two biggest programmes coming up.' },
           { k: 'when', t: 'repeat', l: 'Dates', item: 'Date', h: 'One line per date range. A programme that repeats (like Fasting & Prayer) gets one line per time it holds. Leave the times empty for all-day programmes.',
             title: function (it, i) { var C = window.GBMCalendar; return it && it.start ? C.rangeLabel(C.toISO(it.start), C.toISO(it.end) || C.toISO(it.start), { weekday: true }) + (it.note ? ' · ' + it.note : '') : 'Date ' + (i + 1); },
             fields: [

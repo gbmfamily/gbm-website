@@ -190,3 +190,4 @@ textarea.bad { border-color: #d92d20; }
 .cal-table th, .cal-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .cal-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .cal-table td.warn { color: #a1360b; font-weight: 600; }
+.tag.major { background: #fde8e4; color: #c23310; }

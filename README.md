@@ -235,7 +235,8 @@ when:                       # one line per date range; repeat for programmes hel
 time: "Starts 5:00 PM daily"   # shown as text on the page
 
 banner: /assets/img/revival-2027.jpeg
-featured: true
+featured: true    # "Upcoming Programmes" on the home page while it is still to come
+major: true       # large spotlight on the home and Programmes pages while it is still to come
 dress_code: "Smart casual — white on Sunday"
 register_link: https://forms.gle/your-form-link
 contact:
@@ -253,8 +254,7 @@ Older programmes that only have `dates` ("August 12–16, 2026") and `venue` tex
 
 Console → **Calendar settings**: the words at the top of the calendar page, a yellow notice, **saved locations** (camps, halls: `id`, `name`, `address`, `map_link`) and **saved groups of assemblies** (`id`, `name`, `assemblies`). A location or group keeps its `id` when renamed, so programmes that use it still find it.
 
-**To remove a programme from the homepage once it's past:**
-- Change `featured: true` to `featured: false`, or delete the file entirely
+Featured and major programmes leave the home page **by themselves** once their last date has passed (the check runs in the visitor's browser, so no rebuild is needed). When fewer than three featured programmes are coming up, the next programmes on the calendar fill the places.
 
 ---
 

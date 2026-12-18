@@ -362,9 +362,80 @@
     }).catch(function () { el.classList.add('cal-failed'); });
   }
 
+  // ── Featured programmes that follow the date ───────────────
+  // <section data-gbm-featured data-limit="3" data-fill="true">  …  <div data-cards></div></section>
+  //   Upcoming featured programmes (ticked "Show on home page"), soonest first. With data-fill,
+  //   the next programmes on the calendar fill the remaining places. Past ones never show.
+  //   The whole section hides when there is nothing to show.
+  // <section data-gbm-major>  …  <div data-cards></div></section>
+  //   Upcoming "Major featured" programmes as large spotlight cards; hidden when none.
+  function cardWhere(p, ctx) {
+    var ov = Cal.overview(p, ctx);
+    return ov.kind === 'one' && ov.place ? ov.place.name : Cal.overviewText(ov, ctx);
+  }
+  function nextLabel(p, nx) {
+    var lbl = Cal.rangeLabel(nx.start, nx.end);
+    return p.when.length > 1 ? lbl + ' (next of ' + p.when.length + ' dates)' : lbl;
+  }
+  function progCard(x, d, base, today) {
+    var p = x.prog, nx = x.next, rel = relative({ start: nx.start, end: nx.end }, today);
+    return h('a', { class: 'programme-card', href: base + p.url },
+      h('div', { class: 'programme-card-banner' + (p.banner ? '' : ' no-banner'), style: p.banner ? null : { '--c': Cal.CATEGORIES[p.category].color } },
+        p.banner ? h('img', { src: base + p.banner, alt: p.title, loading: 'lazy' }) : h('span', { class: 'card-monogram', text: Cal.CATEGORIES[p.category].label }),
+        h('span', { class: 'card-type', text: rel || Cal.SCOPES[p.scope] })),
+      h('div', { class: 'programme-card-body' },
+        h('h3', { text: p.title }),
+        p.theme ? h('p', { class: 'card-theme', text: '“' + p.theme + '”' }) : null,
+        h('div', { class: 'programme-meta' },
+          h('span', { text: '📅 ' + nextLabel(p, nx) }),
+          h('span', { text: '📍 ' + cardWhere(p, d.ctx) }),
+          p.audience ? h('span', { text: '👥 ' + p.audience }) : null),
+        p.summary ? h('p', { text: p.summary.length > 140 ? p.summary.slice(0, 137) + '…' : p.summary }) : null,
+        h('span', { class: 'card-link', text: 'Learn more →' })));
+  }
+  function majorCard(x, d, base, today) {
+    var p = x.prog, nx = x.next, days = Cal.daysBetween(today, nx.start);
+    var when = nx.start <= today ? 'Happening now' : days === 1 ? 'Tomorrow' : days + ' days to go';
+    return h('a', { class: 'spotlight' + (p.banner ? '' : ' text-only'), href: base + p.url, style: { '--c': Cal.CATEGORIES[p.category].color } },
+      p.banner ? h('div', { class: 'spotlight-media' }, h('img', { src: base + p.banner, alt: p.title })) : null,
+      h('div', { class: 'spotlight-body' },
+        h('span', { class: 'spotlight-kicker', text: 'Major programme · ' + when }),
+        h('h3', { text: p.title }),
+        p.theme ? h('p', { class: 'spotlight-theme' }, '“' + p.theme + '”', p.scripture ? h('span', { text: ' ' + p.scripture }) : null) : null,
+        h('div', { class: 'spotlight-meta' },
+          h('span', { text: '📅 ' + nextLabel(p, nx) }),
+          h('span', { text: '📍 ' + cardWhere(p, d.ctx) }),
+          p.audience ? h('span', { text: '👥 ' + p.audience }) : null),
+        h('span', { class: 'spotlight-go', text: 'See details →' })));
+  }
+  function featured(el) {
+    var base = baseOf(el), limit = +(el.getAttribute('data-limit') || 3), fill = el.getAttribute('data-fill') === 'true';
+    var major = el.hasAttribute('data-gbm-major');
+    loadData(base).then(function (d) {
+      var today = todayISO();
+      var up = Cal.upcomingProgrammes(d.programmes, today);
+      var list;
+      if (major) list = up.filter(function (x) { return x.prog.major; }).slice(0, limit);
+      else {
+        var skip = el.getAttribute('data-skip-major') === 'true';
+        var pool = up.filter(function (x) { return !(skip && x.prog.major); });
+        list = pool.filter(function (x) { return x.prog.featured; }).slice(0, limit);
+        if (fill && list.length < limit) list = list.concat(pool.filter(function (x) { return list.indexOf(x) < 0; }).slice(0, limit - list.length))
+          .sort(function (a, b) { return a.next.start < b.next.start ? -1 : 1; });
+      }
+      var box = el.querySelector('[data-cards]') || el;
+      box.innerHTML = '';
+      list.forEach(function (x, i) { var c = major ? majorCard(x, d, base, today) : progCard(x, d, base, today); c.style.setProperty('--delay', (i * 90) + 'ms'); box.appendChild(c); });
+      box.classList.toggle('programmes-grid-single', !major && list.length === 1);
+      el.hidden = !list.length;
+      el.classList.add('is-live');
+    }).catch(function () { /* keep what the page was built with */ });
+  }
+
   function start() {
     document.querySelectorAll('[data-gbm-calendar]').forEach(fullCalendar);
     document.querySelectorAll('[data-gbm-upcoming]').forEach(upcoming);
+    document.querySelectorAll('[data-gbm-featured], [data-gbm-major]').forEach(featured);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

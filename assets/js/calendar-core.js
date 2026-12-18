@@ -174,6 +174,8 @@
         return { name: g.name ? String(g.name) : '', group: g.group ? String(g.group) : '', assemblies: list(g.assemblies).map(String), location: g.location || '' };
       }),
       banner: front.banner || '',
+      featured: front.featured === true,
+      major: front.major === true,
       when: when
     };
   }
@@ -252,6 +254,17 @@
     });
     out.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : (a.start_time || '') < (b.start_time || '') ? -1 : 1; });
     return out;
+  }
+  // The first date range of a programme that has not ended by `today` (YYYY-MM-DD), or null when it is past.
+  function nextDate(prog, today) {
+    for (var i = 0; i < prog.when.length; i++) if (prog.when[i].end >= today) return prog.when[i];
+    return null;
+  }
+  // Programmes still to come, soonest first: major ones, featured ones, then the rest.
+  function upcomingProgrammes(programmes, today) {
+    return programmes.map(function (p) { return { prog: p, next: nextDate(p, today) }; })
+      .filter(function (x) { return x.next && x.prog.status !== 'cancelled'; })
+      .sort(function (a, b) { return a.next.start < b.next.start ? -1 : a.next.start > b.next.start ? 1 : 0; });
   }
   function timeLabel(ev) {
     if (!ev.start_time) return ev.prog.time_text || '';
@@ -359,7 +372,7 @@
     rangeLabel: rangeLabel, parseDateText: parseDateText, slugify: slugify, shortName: shortName,
     context: context, place: place, placeText: placeText, normalize: normalize, participants: participants,
     groupMembers: groupMembers, whereFor: whereFor, overview: overview, overviewText: overviewText,
-    events: events, timeLabel: timeLabel, ics: ics, feedPath: feedPath, subscribeLinks: subscribeLinks,
+    events: events, timeLabel: timeLabel, nextDate: nextDate, upcomingProgrammes: upcomingProgrammes, ics: ics, feedPath: feedPath, subscribeLinks: subscribeLinks,
     googleEventLink: googleEventLink, eventDescription: eventDescription
   };
 });

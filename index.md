@@ -53,9 +53,23 @@ title: Home
 </section>
 
 <!-- ═════════════ SPECIAL PROGRAMMES ═════════════ -->
-{% assign featured = site.programmes | where: "featured", true %}
-{% if featured.size > 0 %}
-<section class="section section-alt section-curve">
+{% comment %}
+  Both sections follow the date in the visitor's browser (assets/js/calendar.js):
+  past programmes drop off by themselves and the next ones take their place.
+  - Major programmes: "Major featured programme" ticked in the console, while upcoming.
+  - Upcoming Programmes: "Show on home page" ones first, then the next on the calendar.
+  What is written here is only shown if the script cannot run; it is worked out
+  when the site builds.
+{% endcomment %}
+{% assign build_day = site.time | date: "%Y-%m-%d" %}
+{% assign builtp = site.data.calendar_build.programmes %}
+<section class="section section-spotlight" data-gbm-major data-limit="2" data-base="{{ site.baseurl }}" hidden>
+  <div class="container">
+    <div class="spotlight-list" data-cards></div>
+  </div>
+</section>
+
+<section class="section section-alt section-curve" data-gbm-featured data-limit="3" data-fill="true" data-skip-major="true" data-base="{{ site.baseurl }}">
   <div class="container">
     <div class="section-header-row reveal">
       <div>
@@ -65,8 +79,12 @@ title: Home
       <a href="{{ '/programmes/' | relative_url }}" class="btn btn-ghost">All Programmes →</a>
     </div>
 
-    <div class="programmes-grid{% if featured.size == 1 %} programmes-grid-single{% endif %}">
-      {% for programme in featured limit: 3 %}
+    <div class="programmes-grid" data-cards>
+      {% assign shown = 0 %}
+      {% for programme in site.programmes %}{% if programme.featured %}
+      {% assign cb = builtp[programme.slug] %}
+      {% if cb and cb.last != "" and cb.last < build_day %}{% continue %}{% endif %}
+      {% if shown >= 3 %}{% break %}{% endif %}{% assign shown = shown | plus: 1 %}
       <a href="{{ programme.url | relative_url }}" class="programme-card reveal" style="--delay:{{ forloop.index0 | times: 90 }}ms">
         <div class="programme-card-banner">
           {% if programme.banner %}
@@ -76,21 +94,19 @@ title: Home
         </div>
         <div class="programme-card-body">
           <h3>{{ programme.title }}</h3>
-          {% assign cb = site.data.calendar_build.programmes[programme.slug] %}
           <div class="programme-meta">
             {% if cb and cb.date_label != "" %}<span>📅 {{ cb.date_label }}</span>{% elsif programme.dates %}<span>📅 {{ programme.dates }}</span>{% endif %}
-            {% if programme.time %}<span>🕐 {{ programme.time }}</span>{% endif %}
             {% if cb %}<span>📍 {% if cb.where.kind == "one" and cb.where.place %}{{ cb.where.place.name }}{% else %}{{ cb.where.text }}{% endif %}</span>{% elsif programme.venue %}<span>📍 {{ programme.venue }}</span>{% endif %}
           </div>
           <p>{{ programme.content | strip_html | truncate: 140 }}</p>
           <span class="card-link">Learn more →</span>
         </div>
       </a>
-      {% endfor %}
+      {% endif %}{% endfor %}
+      {% if shown == 0 %}<p class="muted">See what is coming up on the <a href="{{ '/calendar/' | relative_url }}">church calendar</a>.</p>{% endif %}
     </div>
   </div>
 </section>
-{% endif %}
 
 <!-- ═════════════ CHURCH CALENDAR ═════════════ -->
 <section class="section section-calendar">

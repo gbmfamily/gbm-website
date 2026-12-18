@@ -24,39 +24,16 @@ permalink: /programmes/
       <span class="cal-cta-go">Open the calendar →</span>
     </a>
 
-    {% assign feat = site.programmes | where: "featured", true %}
-    {% assign withbanner = site.programmes | where_exp: "p", "p.banner" %}
-    {% assign highlights = feat | concat: withbanner | uniq %}
-    {% if highlights.size > 0 %}
-    <div class="section-header-row reveal" style="margin-top:56px;">
-      <div><span class="eyebrow">Highlights</span><h2>Featured Programmes</h2></div>
+    {% comment %} Filled in the browser: upcoming "Major" and "Show on home page" programmes, past ones never show. {% endcomment %}
+    <div class="section-spotlight-inline" data-gbm-major data-limit="3" data-base="{{ site.baseurl }}" hidden>
+      <div class="spotlight-list" data-cards></div>
     </div>
-    <div class="programmes-listing-grid reveal">
-      {% for programme in highlights reversed %}
-      {% assign cb = built.programmes[programme.slug] %}
-      <div class="programme-card">
-        <div class="programme-card-banner">
-          {% if programme.banner %}
-          <img src="{{ programme.banner | relative_url }}" alt="{{ programme.title }}" loading="lazy" />
-          {% else %}
-          <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--depth-blue),var(--dark-blue));"></div>
-          {% endif %}
-          <span class="card-type">{% if cb %}{{ cb.scope_label }}{% else %}Special Programme{% endif %}</span>
-        </div>
-        <div class="programme-card-body">
-          <h3>{{ programme.title }}</h3>
-          <div class="programme-meta">
-            {% if cb and cb.date_label != "" %}<span>📅 {{ cb.date_label }}</span>{% elsif programme.dates %}<span>📅 {{ programme.dates }}</span>{% endif %}
-            {% if programme.time %}<span>🕐 {{ programme.time }}</span>{% endif %}
-            {% if cb %}<span>📍 {{ cb.where.text }}</span>{% elsif programme.venue %}<span>📍 {{ programme.venue }}</span>{% endif %}
-          </div>
-          <p>{{ programme.content | strip_html | truncate: 160 }}</p>
-          <a href="{{ programme.url | relative_url }}" class="btn btn-primary">Details</a>
-        </div>
+    <div data-gbm-featured data-limit="6" data-base="{{ site.baseurl }}" data-skip-major="true" hidden>
+      <div class="section-header-row reveal" style="margin-top:56px;">
+        <div><span class="eyebrow">Highlights</span><h2>Coming Up</h2></div>
       </div>
-      {% endfor %}
+      <div class="programmes-listing-grid" data-cards></div>
     </div>
-    {% endif %}
 
     {% if built and built.order.size > 0 %}
     {% assign years = "" | split: "" %}
@@ -91,7 +68,7 @@ permalink: /programmes/
       </ul>
     </div>
     {% endif %}
-    {% elsif highlights.size == 0 %}
+    {% else %}
     <div class="programmes-listing-grid reveal">
       {% for programme in site.programmes %}
       <div class="programme-card">
@@ -114,3 +91,6 @@ permalink: /programmes/
 
   </div>
 </section>
+
+<script src="{{ '/assets/js/calendar-core.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/calendar.js' | relative_url }}" defer></script>

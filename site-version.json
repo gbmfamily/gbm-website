@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "installed": [
     {
       "version": "1.0.0",
@@ -24,6 +24,12 @@
       "title": "Church calendar with subscriptions, and the 2027 programme",
       "installedAt": "2026-12-18T12:00:19.685Z",
       "files": 54
+    },
+    {
+      "version": "1.1.1",
+      "title": "Calendar wording: National with a capital N",
+      "installedAt": "2026-12-18T12:18:23.877Z",
+      "files": 3
     }
   ]
 }

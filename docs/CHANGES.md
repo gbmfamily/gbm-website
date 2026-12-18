@@ -1,3 +1,7 @@
+# Release 1.1.1 (December 2026)
+
+- Calendar: "National" capitalised in the subscribe box heading and the assembly chooser.
+
 # Release 1.1.0 (December 2026)
 
 - **Church calendar** at /calendar/ (menu, footer, Programmes page, home "Coming up", each assembly page): month and list views, colour by kind, search, "next up", a details window with where each assembly meets, Google / .ics links per programme.

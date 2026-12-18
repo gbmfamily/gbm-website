@@ -151,7 +151,7 @@
   // ── Subscribe box ──────────────────────────────────────────
   function subscribeBox(d, site, view, base) {
     var links = Cal.subscribeLinks(site, view);
-    var name = view ? d.ctx.assemblies[view].name : 'Grace Bible Mission (national)';
+    var name = view ? d.ctx.assemblies[view].name : 'Grace Bible Mission (National)';
     var copyBtn = h('button', { type: 'button', class: 'cal-sub-btn', text: 'Copy link' });
     copyBtn.addEventListener('click', function () {
       var done = function () { copyBtn.textContent = 'Copied ✓'; setTimeout(function () { copyBtn.textContent = 'Copy link'; }, 2000); };
@@ -218,7 +218,7 @@
       el.innerHTML = '';
       var asmSel = h('select', { id: 'cal-assembly', class: 'cal-select', onchange: function (e) {
         state.view = e.target.value; store(STORE, state.view); compute(); draw();
-      } }, h('option', { value: '', text: 'All of GBM (national calendar)' }),
+      } }, h('option', { value: '', text: 'All of GBM (National Calendar)' }),
         d.ctx.order.map(function (s) { return h('option', { value: s, text: d.ctx.assemblies[s].name }); }));
       asmSel.value = state.view;
       var search = h('input', { type: 'search', class: 'cal-search', placeholder: 'Search programmes…', 'aria-label': 'Search programmes', oninput: function (e) { state.search = e.target.value; draw(); } });

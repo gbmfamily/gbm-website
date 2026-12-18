@@ -24,6 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Church calendar: writes the .ics feeds and calendar data
+      # (tools/build-calendar.js). A problem there never stops the site.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the church calendar
+        run: node tools/build-calendar.js || echo "::warning::The calendar could not be built; the rest of the site still publishes."
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./

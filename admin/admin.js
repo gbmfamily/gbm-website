@@ -325,7 +325,7 @@
   var NAV = [
     { group: 'Overview', items: [{ page: 'home', label: 'Home', icon: '📋' }] },
     { group: 'Pages', items: [{ page: 'data:home' }, { page: 'data:about' }] },
-    { group: 'Every week', items: [{ page: 'data:weekly_schedule' }, { page: 'col:programmes' }] },
+    { group: 'Programmes', items: [{ page: 'data:weekly_schedule' }, { page: 'col:programmes' }, { page: 'data:calendar' }] },
     { group: 'Church', items: [{ page: 'col:assemblies' }, { page: 'col:fellowships' }, { page: 'data:leadership' }] },
     { group: 'Website', items: [{ page: 'data:settings' }, { page: 'photos', label: 'Photos', icon: '🖼️' }, { page: 'updates', label: 'Updates', icon: '⬆️' }] }
   ];
@@ -424,7 +424,7 @@
 
   function pageData(main, key) {
     var sc = S.data[key];
-    main.appendChild(pageHead(sc.title, sc.intro, viewLink(key === 'about' ? '/about/' : '/')));
+    main.appendChild(pageHead(sc.title, sc.intro, viewLink(key === 'about' ? '/about/' : key === 'calendar' ? '/calendar/' : '/')));
     var form = h('div', { class: 'form' });
     if (sc.root === 'repeat') form.appendChild(repeatField({ k: '_root', l: sc.title, item: sc.item, fields: sc.fields }, { _root: work.data[key] }, function (v) { work.data[key] = v; }));
     else fields(form, sc.fields, work.data[key]);
@@ -438,6 +438,7 @@
     var paths = Object.keys(items).sort(function (a, b) {
       var A = items[a].front, B = items[b].front;
       if (!!A.headquarters !== !!B.headquarters) return A.headquarters ? -1 : 1;
+      if (c === 'programmes') { var wa = whenSort(A), wb = whenSort(B); if (wa !== wb) return wa < wb ? 1 : -1; }
       return String(A[sc.nameKey] || a).localeCompare(String(B[sc.nameKey] || b));
     });
     var grid = h('div', { class: 'cards' });
@@ -448,7 +449,7 @@
         thumb(img, f[sc.nameKey]),
         h('div', { class: 'card-body' },
           h('strong', { text: f[sc.nameKey] || '(no name)' }),
-          h('span', { class: 'muted small', text: f.address || f.tagline || f.dates || p.split('/').pop() }),
+          h('span', { class: 'muted small', text: f.address || f.tagline || whenText(f) || f.dates || p.split('/').pop() }),
           h('div', { class: 'badges' },
             f.headquarters ? h('span', { class: 'tag ok', text: 'Headquarters' }) : null,
             f.featured ? h('span', { class: 'tag ok', text: 'On home page' }) : null,
@@ -462,6 +463,13 @@
     main.appendChild(grid);
   }
 
+  function whenSort(f) { var w = Array.isArray(f.when) ? f.when.filter(function (x) { return x && x.start; }).map(function (x) { return String(CalCore ? CalCore.toISO(x.start) : x.start); }).sort() : []; return w[0] ? '1' + w[0] : '0'; }
+  function whenText(f) {
+    if (!CalCore || !Array.isArray(f.when) || !f.when.length) return '';
+    var w = f.when.filter(function (x) { return x && x.start; }).map(function (x) { return CalCore.toISO(x.start); }).sort();
+    if (!w.length) return '';
+    return (f.when.length > 1 ? f.when.length + ' dates from ' : '') + CalCore.rangeLabel(w[0], w[0]);
+  }
   function thumb(img, name) {
     var t = h('div', { class: 'thumb' }, img ? null : h('span', { text: String(name || '?').replace(/^GBM\s+/i, '').charAt(0) }));
     if (img) t.style.backgroundImage = 'url(' + JSON.stringify(imgSrc(img)) + ')';
@@ -486,7 +494,12 @@
     main.appendChild(h('button', { class: 'linkish back', onclick: function () { go('col:' + c); }, text: '← All ' + sc.title.toLowerCase() }));
     main.appendChild(pageHead(item.front[sc.nameKey] || '(no name)', p, orig.col[c][p] ? viewLink(sc.url.replace('{slug}', slug)) : null));
     var form = h('div', { class: 'form' });
-    fields(form, sc.fields, item.front);
+    var cut = c === 'programmes' && CalCore ? sc.fields.map(function (f) { return f.k; }).indexOf('banner') : -1;
+    if (cut > 0) {
+      fields(form, sc.fields.slice(0, cut), item.front);
+      form.appendChild(calendarPreview(item, p));
+      fields(form, sc.fields.slice(cut), item.front);
+    } else fields(form, sc.fields, item.front);
     form.appendChild(h('div', { class: 'field' }, h('label', { text: sc.bodyLabel }),
       markdownArea(item.body, function (v) { item.body = v; changed(); }),
       h('p', { class: 'help', text: 'Leave a blank line between paragraphs. **Two stars** for bold, [text](https://link) for a link.' })));
@@ -509,7 +522,16 @@
 
   // ── Form fields ────────────────────────────────────────────
   function fields(container, defs, obj) {
-    defs.forEach(function (f) { container.appendChild(field(f, obj)); });
+    defs.forEach(function (f) {
+      if (f.show && !f.show(obj)) return;
+      container.appendChild(field(f, obj));
+    });
+  }
+  // Re-draw the page after a choice that shows or hides other fields
+  function redraw() {
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
   }
   function field(f, obj) {
     if (f.t === 'group') {
@@ -522,10 +544,11 @@
     }
     if (f.t === 'repeat') return repeatField(f, obj, function (v) { obj[f.k] = v; });
     if (f.t === 'list') return listField(f, obj);
+    if (f.t === 'assemblies') return assembliesField(f, obj);
     var id = 'f' + Math.random().toString(36).slice(2, 9);
     var wrap = h('div', { class: 'field' + (f.t === 'bool' ? ' bool' : '') });
     var val = obj[f.k];
-    function set(v) { obj[f.k] = v; changed(); }
+    function set(v) { obj[f.k] = v; changed(); if (f.rerender) redraw(); }
     if (f.t === 'bool') {
       wrap.appendChild(h('label', { class: 'switch', for: id }, h('input', { type: 'checkbox', id: id, checked: !!val, onchange: function (e) { set(e.target.checked); } }), h('span', { class: 'knob' }), f.l));
     } else {
@@ -536,6 +559,31 @@
         var v = e.target.value.trim(); set(v); e.target.classList.toggle('bad', !!v && !/^<iframe[\s\S]*<\/iframe>$/i.test(v));
       } }));
       else if (f.t === 'image') wrap.appendChild(imageField(id, val, set));
+      else if (f.t === 'select') {
+        var opts = typeof f.options === 'function' ? f.options() : f.options;
+        if (val == null || val === '') val = f.dflt != null ? f.dflt : '';
+        var sel = h('select', { id: id, onchange: function (e) { set(e.target.value); } }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
+        if (val !== '' && !opts.some(function (o) { return o[0] === val; })) sel.appendChild(h('option', { value: val, text: val + ' (not in the list)' }));
+        sel.value = val;
+        wrap.appendChild(sel);
+      }
+      else if (f.t === 'date') wrap.appendChild(h('input', { id: id, type: 'date', value: val == null ? '' : CalCore.toISO(val), onchange: function (e) {
+        set(e.target.value);
+        if (f.k === 'start' && e.target.value && (!obj.end || obj.end < e.target.value)) { obj.end = e.target.value; redraw(); }
+      } }));
+      else if (f.t === 'time') wrap.appendChild(h('input', { id: id, type: 'time', value: val == null ? '' : CalCore.toTime(val), onchange: function (e) { set(e.target.value); } }));
+      else if (f.t === 'location') wrap.appendChild(locationField(id, f, val, set));
+      else if (f.t === 'suggest') {
+        var dlId = id + '-dl';
+        wrap.appendChild(h('input', { id: id, type: 'text', list: dlId, value: val == null ? '' : String(val), oninput: function (e) { set(e.target.value); } }));
+        wrap.appendChild(h('datalist', { id: dlId }, suggestions(f).map(function (v) { return h('option', { value: v }); })));
+      }
+      else if (f.idKey) wrap.appendChild(h('input', { id: id, type: 'text', value: val == null ? '' : String(val), oninput: function (e) {
+        // A saved location or group keeps the code it got from its first name,
+        // so programmes that use it still find it after a rename.
+        if (!obj[f.idKey] || obj._autoId) { obj[f.idKey] = CalCore.slugify(e.target.value); Object.defineProperty(obj, '_autoId', { value: true, enumerable: false, configurable: true, writable: true }); }
+        set(e.target.value);
+      } }));
       else wrap.appendChild(h('input', { id: id, type: f.t === 'url' ? 'url' : 'text', value: val == null ? '' : String(val), placeholder: f.t === 'url' ? 'https://' : '', oninput: function (e) { set(e.target.value); } }));
     }
     if (f.h) wrap.appendChild(h('p', { class: 'help', text: f.h }));
@@ -576,7 +624,7 @@
     var arr = obj[f.k];
     var fs = h('fieldset', { class: 'group repeat' }, h('legend', { text: f.l }), f.h ? h('p', { class: 'help', text: f.h }) : null);
     var listEl = h('div', { class: 'repeat-list' });
-    function title(it, i) { var first = f.fields[0].k; return (it && (it[first] || it.name || it.title)) || (f.item + ' ' + (i + 1)); }
+    function title(it, i) { if (f.title) return f.title(it, i); var first = f.fields[0].k; return (it && (it[first] || it.name || it.title)) || (f.item + ' ' + (i + 1)); }
     function draw() {
       listEl.innerHTML = '';
       arr.forEach(function (it, i) {
@@ -593,6 +641,97 @@
     draw();
     fs.appendChild(listEl);
     return fs;
+  }
+
+  // ── Calendar fields ────────────────────────────────────────
+  var CalCore = window.GBMCalendar;
+  window.GBM_CONSOLE_STATE = function () { return work ? { groups: savedGroups(), locations: savedLocations() } : {}; };
+  function assemblyList() {
+    return Object.keys(work.col.assemblies || {}).map(function (p) {
+      var f = work.col.assemblies[p].front || {};
+      return { slug: p.split('/').pop().replace(/\.md$/, ''), name: String(f.name || p), headquarters: !!f.headquarters };
+    }).sort(function (a, b) { if (a.headquarters !== b.headquarters) return a.headquarters ? -1 : 1; return a.name.localeCompare(b.name); });
+  }
+  function calSettings() { var c = work.data.calendar; return c && typeof c === 'object' ? c : {}; }
+  function savedLocations() { return (calSettings().locations || []).filter(function (l) { return l && l.name; }).map(function (l) { return { id: l.id || CalCore.slugify(l.name), name: l.name, address: l.address || '' }; }); }
+  function savedGroups() { return (calSettings().assembly_groups || []).filter(function (g) { return g && g.name; }).map(function (g) { return { id: g.id || CalCore.slugify(g.name), name: g.name, assemblies: g.assemblies || [] }; }); }
+  function suggestions(f) {
+    var seen = {}, out = [];
+    (f.suggest || []).concat(Object.keys(work.col.programmes || {}).map(function (p) { return work.col.programmes[p].front[f.k]; })).forEach(function (v) {
+      if (v && typeof v === 'string' && !seen[v.toLowerCase()]) { seen[v.toLowerCase()] = 1; out.push(v); }
+    });
+    return out;
+  }
+  function locationField(id, f, val, set) {
+    val = val == null ? '' : String(val);
+    var asm = assemblyList(), locs = savedLocations();
+    var isRef = val === '' || /^assembly:/.test(val) || /^place:/.test(val);
+    var sel = h('select', { id: id },
+      h('option', { value: '', text: f.none || 'Not decided yet (venue to be announced)' }),
+      h('optgroup', { label: 'Our assemblies' }, asm.map(function (a) { return h('option', { value: 'assembly:' + a.slug, text: a.name + (a.headquarters ? ' (headquarters)' : '') }); })),
+      locs.length ? h('optgroup', { label: 'Saved locations' }, locs.map(function (l) { return h('option', { value: 'place:' + l.id, text: l.name + (l.address ? ' · ' + l.address : '') }); })) : null,
+      h('option', { value: '__other', text: 'Another place: type it…' }));
+    if (isRef && val && !sel.querySelector('option[value="' + val.replace(/"/g, '') + '"]')) sel.appendChild(h('option', { value: val, text: val + ' (no longer exists: choose again)' }));
+    sel.value = isRef ? val : '__other';
+    var other = h('input', { type: 'text', placeholder: 'Name and town of the place, e.g. Osun State Stadium, Osogbo', value: isRef ? '' : val, oninput: function (e) { set(e.target.value); } });
+    var otherWrap = h('div', { class: 'loc-other' + (isRef ? ' hidden' : '') }, other,
+      h('p', { class: 'help' }, 'Used often? Add it under ', h('button', { type: 'button', class: 'linkish', onclick: function () { go('data:calendar'); }, text: 'Calendar settings → Saved locations' }), ' so it can be picked from the list.'));
+    sel.addEventListener('change', function () {
+      if (sel.value === '__other') { otherWrap.classList.remove('hidden'); set(other.value || ''); other.focus(); }
+      else { otherWrap.classList.add('hidden'); set(sel.value); }
+    });
+    return h('div', { class: 'loc-field' }, sel, otherWrap);
+  }
+  function assembliesField(f, obj) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = obj[f.k] ? [String(obj[f.k])] : [];
+    var arr = obj[f.k], asm = assemblyList();
+    var fs = h('fieldset', { class: 'group asm-pick' }, h('legend', { text: f.l }), f.h ? h('p', { class: 'help', text: f.h }) : null);
+    var grid = h('div', { class: 'asm-grid' });
+    function draw() {
+      grid.innerHTML = '';
+      asm.forEach(function (a) {
+        grid.appendChild(h('label', { class: 'asm-opt' + (arr.indexOf(a.slug) >= 0 ? ' on' : '') }, h('input', { type: 'checkbox', checked: arr.indexOf(a.slug) >= 0, onchange: function (e) {
+          var i = arr.indexOf(a.slug);
+          if (e.target.checked && i < 0) arr.push(a.slug); if (!e.target.checked && i >= 0) arr.splice(i, 1);
+          changed(); draw(); if (f.rerender) redraw();
+        } }), a.name.replace(/^GBM\s+/i, '')));
+      });
+      arr.filter(function (s) { return !asm.some(function (a) { return a.slug === s; }); }).forEach(function (s) {
+        grid.appendChild(h('label', { class: 'asm-opt missing' }, h('input', { type: 'checkbox', checked: true, onchange: function () { arr.splice(arr.indexOf(s), 1); changed(); draw(); } }), s + ' (deleted assembly)'));
+      });
+    }
+    draw();
+    var groups = savedGroups();
+    var tools = h('div', { class: 'row asm-tools' },
+      h('button', { type: 'button', class: 'btn ghost small', onclick: function () { arr.length = 0; asm.forEach(function (a) { arr.push(a.slug); }); changed(); draw(); if (f.rerender) redraw(); }, text: 'Tick all' }),
+      h('button', { type: 'button', class: 'btn ghost small', onclick: function () { arr.length = 0; changed(); draw(); if (f.rerender) redraw(); }, text: 'Clear' }),
+      groups.length ? h('select', { class: 'small-select', onchange: function (e) {
+        var g = groups.filter(function (x) { return x.id === e.target.value; })[0]; e.target.value = '';
+        if (!g) return; g.assemblies.forEach(function (s) { if (arr.indexOf(s) < 0) arr.push(s); }); changed(); draw(); if (f.rerender) redraw();
+      } }, h('option', { value: '', text: 'Add a saved group…' }), groups.map(function (g) { return h('option', { value: g.id, text: g.name + ' (' + g.assemblies.length + ')' }); })) : null);
+    fs.appendChild(tools);
+    fs.appendChild(grid);
+    return fs;
+  }
+  // Where each assembly goes, worked out exactly as the website will
+  function calendarPreview(item, path) {
+    var slug = path.split('/').pop().replace(/\.md$/, '');
+    var asm = Object.keys(work.col.assemblies).map(function (p) { var f = work.col.assemblies[p].front || {}; return { slug: p.split('/').pop().replace(/\.md$/, ''), name: String(f.name || p), address: String(f.address || ''), headquarters: !!f.headquarters }; });
+    var ctx = CalCore.context(asm, calSettings(), CFG.siteUrl);
+    var prog = CalCore.normalize(prune(item.front), slug);
+    var box = h('section', { class: 'panel cal-preview' }, h('h2', { text: 'How it shows on the calendar' }));
+    if (!prog.when.length) { box.appendChild(h('p', { class: 'warn', text: 'No dates yet, so this programme is not on the calendar. Add at least one date above.' })); return box; }
+    box.appendChild(h('p', {}, h('strong', { text: prog.when.map(function (w) { return CalCore.rangeLabel(w.start, w.end); }).join(' · ') })));
+    var feeds = prog.scope === 'assemblies' ? 'Only in the calendars of the assemblies ticked above (not in the national calendar).' : 'In the national calendar and in every assembly\'s calendar.';
+    box.appendChild(h('p', { class: 'muted', text: CalCore.SCOPES[prog.scope] + '. ' + feeds }));
+    var rows = CalCore.participants(prog, ctx).map(function (s) {
+      var w = CalCore.whereFor(prog, s, ctx);
+      return h('tr', {}, h('td', { text: ctx.assemblies[s].name.replace(/^GBM\s+/i, '') }), h('td', { text: w.group || '' }),
+        h('td', { class: w.place ? '' : 'warn', text: w.place ? CalCore.placeText(w.place) : 'Venue to be announced' }));
+    });
+    box.appendChild(h('table', { class: 'cal-table' }, h('thead', {}, h('tr', {}, h('th', { text: 'Assembly' }), h('th', { text: 'Group' }), h('th', { text: 'Meets at' }))), h('tbody', {}, rows)));
+    box.appendChild(h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost small', onclick: redraw, text: 'Refresh' })));
+    return box;
   }
 
   function imgSrc(p) {

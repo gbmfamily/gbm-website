@@ -174,3 +174,19 @@ textarea.bad { border-color: #d92d20; }
 .st-new .tag.st { background: #e9f5d8; color: #3d6a06; }
 .st-conflict .tag.st, .st-content .tag.st { background: #fff1e6; color: #a1360b; }
 .st-remove .tag.st { background: #fdecea; color: #b42318; }
+
+/* ── Calendar fields (release 1.1.0) ───────────────────────── */
+.field select, .small-select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+.small-select { width: auto; padding: 6px 10px; font-size: .85rem; }
+.field input[type=date], .field input[type=time] { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.loc-field { display: flex; flex-direction: column; gap: 8px; }
+.asm-tools { margin: 0 0 10px; }
+.asm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.asm-opt { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .88rem; cursor: pointer; background: #fff; }
+.asm-opt.on { border-color: var(--blue); background: #eef3fc; font-weight: 600; }
+.asm-opt.missing { border-color: #f0b9a8; background: #fff3ef; }
+.cal-preview { border-left: 4px solid var(--green); }
+.cal-table { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 8px; }
+.cal-table th, .cal-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cal-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cal-table td.warn { color: #a1360b; font-weight: 600; }

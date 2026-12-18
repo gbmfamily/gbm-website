@@ -1,0 +1,32 @@
+---
+title: "Fasting & Prayer"
+category: "prayer"
+audience: "Everyone"
+scope: "national"
+held_at: "each_assembly"
+when:
+  - start: "2027-01-04"
+    end: "2027-01-07"
+  - start: "2027-02-01"
+    end: "2027-02-03"
+  - start: "2027-03-01"
+    end: "2027-03-03"
+  - start: "2027-04-05"
+    end: "2027-04-07"
+  - start: "2027-05-03"
+    end: "2027-05-05"
+  - start: "2027-05-31"
+    end: "2027-06-02"
+  - start: "2027-08-02"
+    end: "2027-08-04"
+  - start: "2027-08-30"
+    end: "2027-09-01"
+  - start: "2027-10-04"
+    end: "2027-10-06"
+  - start: "2027-11-01"
+    end: "2027-11-03"
+  - start: "2027-11-29"
+    end: "2027-12-01"
+---
+
+The monthly days of fasting and prayer for the whole church. The mid-year fast in July has its own page.

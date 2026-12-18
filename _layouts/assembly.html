@@ -70,6 +70,18 @@ layout: default
       </div>
       {% endunless %}
 
+      <div class="assembly-calendar">
+        <div class="assembly-calendar-head">
+          <h2>Calendar</h2>
+          <p>National programmes with where {{ page.name | remove_first: "GBM " }} meets for each, plus this assembly's own programmes.</p>
+        </div>
+        <div class="cal-upcoming" data-gbm-upcoming data-assembly="{{ page.slug }}" data-limit="4" data-site="{{ site.url }}{{ site.baseurl }}" data-base="{{ site.baseurl }}">
+          <p><a href="{{ '/calendar/?a=' | append: page.slug | relative_url }}">Open this assembly's calendar</a> · <a href="{{ '/calendar/' | append: page.slug | append: '.ics' | relative_url }}">Subscribe (.ics)</a></p>
+        </div>
+      </div>
+      <script src="{{ '/assets/js/calendar-core.js' | relative_url }}" defer></script>
+      <script src="{{ '/assets/js/calendar.js' | relative_url }}" defer></script>
+
       {% if page.events %}
       <div class="assembly-events">
         <h2>Upcoming Events</h2>

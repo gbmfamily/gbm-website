@@ -1,3 +1,14 @@
+# Release 1.1.0 (December 2026)
+
+- **Church calendar** at /calendar/ (menu, footer, Programmes page, home "Coming up", each assembly page): month and list views, colour by kind, search, "next up", a details window with where each assembly meets, Google / .ics links per programme.
+- **Subscribable feeds** (iCalendar, `webcal://`): national `/calendar/gbm.ics`, one per assembly `/calendar/<assembly>.ics` (national programmes with that assembly's venue, plus its own), and one per programme. Made at build time by `tools/build-calendar.js` (new step in `.github/workflows/pages.yml`); shared logic in `assets/js/calendar-core.js`, also used by the console.
+- **Programme fields**: `when` (dates, optional times), `theme`, `scripture`, `category`, `audience` (open to), `status`, `scope` (national / open / assemblies + `assemblies`), `held_at` (one_place / by_group / each_assembly), `location` (assembly, saved place or text), `groups`. Old `dates` / `venue` text still read.
+- **Calendar settings** (`_data/calendar.json`, new console page): intro, notice, saved locations, saved groups of assemblies. Added to the content paths.
+- **Console**: date and time pickers, venue picker (assemblies, saved locations or typed), assembly tick-lists with saved groups, fields that appear only when they apply, a live "How it shows on the calendar" table per programme; programmes listed newest first.
+- **Programmes page** lists programmes by year with dates, venue and who they are for; programme pages show theme, all dates, where (one place, groups or each assembly) and "add to calendar".
+- **Content**: the 30 programmes of the tentative 2027 programme (no resource persons).
+- Menu folds into the hamburger below 1180 px to fit the Calendar link.
+
 # Release 1.0.2 (December 2026)
 
 - Navbar fits on 320 px phones (menu button no longer clipped).

@@ -56,6 +56,19 @@
         { k: 'name', t: 'text', l: 'Name' }, { k: 'title', t: 'text', l: 'Title' }, { k: 'photo', t: 'image', l: 'Photo' },
         { k: 'bio', t: 'textarea', l: 'Short bio', h: 'Only shown for the first person.' }
       ]},
+      calendar: { file: '_data/calendar.json', title: 'Calendar settings', icon: '📅', intro: 'The words at the top of the calendar page, places used often, and groups of assemblies that meet together. Programmes pick from these lists.', fields: [
+        { k: 'intro', t: 'textarea', l: 'Words at the top of the calendar page' },
+        { k: 'note', t: 'textarea', l: 'Notice (yellow box)', h: 'e.g. The 2027 programme is tentative. Leave empty to hide.' },
+        { k: 'locations', t: 'repeat', l: 'Saved locations', item: 'Location', h: 'Places that are not one of our assemblies, used often (camps, halls, stadiums). Assemblies are always in the venue list already.', fields: [
+          { k: 'name', t: 'text', l: 'Name', idKey: 'id' },
+          { k: 'address', t: 'text', l: 'Address / town' },
+          { k: 'map_link', t: 'url', l: 'Google Maps link (optional)', h: 'In Google Maps: Share → Copy link. Without it, the website searches Maps for the name and address.' }
+        ]},
+        { k: 'assembly_groups', t: 'repeat', l: 'Saved groups of assemblies', item: 'Group', h: 'Assemblies that often meet together, e.g. by town. A programme held "in groups" can use them.', fields: [
+          { k: 'name', t: 'text', l: 'Group name', idKey: 'id' },
+          { k: 'assemblies', t: 'assemblies', l: 'Assemblies in this group' }
+        ]}
+      ]},
       settings: { file: '_data/settings.json', title: 'Site settings', icon: '⚙️', intro: 'Contact details, social media, the announcement bar, links to other GBM sites and the Hymns of Grace box.', fields: [
         { k: 'church', t: 'group', l: 'Contact details', fields: [
           { k: 'address', t: 'textarea', l: 'Address' }, { k: 'email', t: 'text', l: 'Email' }, { k: 'phone', t: 'text', l: 'Phone' },
@@ -121,16 +134,46 @@
         blank: function (name) { return { name: name, tagline: '', schedule: 'Check weekly announcements for meeting dates' }; }
       },
       programmes: { dir: '_programmes', title: 'Programmes', icon: '🎉', item: 'programme', nameKey: 'title', url: '/programmes/{slug}/',
-        intro: 'Special programmes and conferences. Tick "Show on home page" for the ones to feature.',
+        intro: 'Special programmes and conferences. Each one appears on the church calendar and in the calendars people subscribe to. Newest first.',
         bodyLabel: 'Description', fields: [
           { k: 'title', t: 'text', l: 'Programme name', req: true },
           { k: 'featured', t: 'bool', l: 'Show on home page' },
-          { k: 'dates', t: 'text', l: 'Date(s)', h: 'e.g. August 12–16, 2026' },
-          { k: 'time', t: 'text', l: 'Time' },
-          { k: 'venue', t: 'text', l: 'Venue' },
-          { k: 'venue_address', t: 'text', l: 'Venue address' },
+          { k: 'when', t: 'repeat', l: 'Dates', item: 'Date', h: 'One line per date range. A programme that repeats (like Fasting & Prayer) gets one line per time it holds. Leave the times empty for all-day programmes.',
+            title: function (it, i) { var C = window.GBMCalendar; return it && it.start ? C.rangeLabel(C.toISO(it.start), C.toISO(it.end) || C.toISO(it.start), { weekday: true }) + (it.note ? ' · ' + it.note : '') : 'Date ' + (i + 1); },
+            fields: [
+              { k: 'start', t: 'date', l: 'First day' },
+              { k: 'end', t: 'date', l: 'Last day', h: 'Same as the first day for a one-day programme.' },
+              { k: 'start_time', t: 'time', l: 'Starts at (optional)' },
+              { k: 'end_time', t: 'time', l: 'Ends at (optional)', h: 'On the last day, e.g. 09:00 when it closes on Sunday morning.' },
+              { k: 'note', t: 'text', l: 'Note (optional)', h: 'e.g. Day 1: arrival' }
+            ] },
+          { k: 'theme', t: 'text', l: 'Theme' },
+          { k: 'scripture', t: 'text', l: 'Theme scripture', h: 'e.g. Romans 12:1-2' },
+          { k: 'category', t: 'select', l: 'Kind of programme', h: 'Gives the programme its colour on the calendar.', dflt: 'other', options: function () { var C = window.GBMCalendar.CATEGORIES; return Object.keys(C).map(function (k) { return [k, C[k].label]; }); } },
+          { k: 'audience', t: 'suggest', l: 'Open to (who it is for)', h: 'e.g. Everyone, Youths, Women, Teenagers and children. Shown on the calendar and the programme page.',
+            suggest: ['Everyone', 'Youths', 'Women', 'Men', 'Teenagers', 'Children', 'Teenagers and children', 'Students', 'Singles', 'Married couples', 'Workers', 'Pastors and pastors\' wives', 'Deacons and deaconesses'] },
+          { k: 'status', t: 'select', l: 'Status', dflt: 'confirmed', options: [['confirmed', 'Confirmed'], ['tentative', 'Tentative'], ['postponed', 'Postponed'], ['cancelled', 'Cancelled']] },
+          { k: 'scope', t: 'select', l: 'Who holds it', rerender: true, dflt: 'national', h: 'National: the whole church; it is in the national calendar and in every assembly\'s calendar. Open to all: a public programme for anyone, with no assembly arrangements. Assembly programme: only the assemblies you tick.',
+            options: [['national', 'National programme (all assemblies)'], ['open', 'Open to all (no assembly arrangements)'], ['assemblies', 'Assembly programme (only some assemblies)']] },
+          { k: 'assemblies', t: 'assemblies', l: 'Which assemblies', rerender: true, show: function (o) { return o.scope === 'assemblies'; } },
+          { k: 'held_at', t: 'select', l: 'Where it holds', rerender: true, dflt: 'one_place', show: function (o) { return o.scope !== 'open'; },
+            h: 'One place: everybody meets at the same venue. By group: assemblies are grouped and each group meets at its own venue. At each assembly: every assembly runs it in its own church (it then shows as that assembly\'s programme in its calendar).',
+            options: [['one_place', 'One place for everyone'], ['by_group', 'Assemblies in groups, each group at its own venue'], ['each_assembly', 'At each assembly (each runs its own)']] },
+          { k: 'location', t: 'location', l: 'Venue', show: function (o) { return o.held_at !== 'by_group' && o.held_at !== 'each_assembly' || o.scope === 'open'; } },
+          { k: 'groups', t: 'repeat', l: 'Groups and their venues', item: 'Group', show: function (o) { return o.held_at === 'by_group' && o.scope !== 'open'; },
+            h: 'For each group, pick a saved group of assemblies (Calendar settings) or tick assemblies, then choose where that group meets.',
+            fields: [
+              { k: 'name', t: 'text', l: 'Group name', h: 'Optional when a saved group is chosen, e.g. Osogbo assemblies' },
+              { k: 'group', t: 'select', l: 'Saved group of assemblies', options: function () { var c = (window.GBM_CONSOLE_STATE && window.GBM_CONSOLE_STATE()) || {}; return [['', 'None: tick assemblies below']].concat((c.groups || []).map(function (g) { return [g.id, g.name]; })); } },
+              { k: 'assemblies', t: 'assemblies', l: 'Assemblies in this group', h: 'Added to those of the saved group, if one is chosen.' },
+              { k: 'location', t: 'location', l: 'This group meets at' }
+            ] },
+          { k: 'location', t: 'location', l: 'Venue for assemblies not in any group', none: 'Not decided (venue to be announced)', show: function (o) { return o.held_at === 'by_group' && o.scope !== 'open'; } },
+          { k: 'venue_address', t: 'text', l: 'Venue address', h: 'Only needed for a place you typed yourself.', show: function (o) { var l = String(o.location || ''); return !!l && !/^(assembly|place):/.test(l); } },
+          { k: 'time', t: 'text', l: 'Time (as shown on the page)', h: 'e.g. Starts 5:00 PM daily. For the calendar, also set the times on the dates above.' },
+          { k: 'dates', t: 'text', l: 'Date text (older programmes)', h: 'Older programmes had their dates as text. The Dates list above is used when it is filled in.', show: function (o) { return !!o.dates; } },
+          { k: 'venue', t: 'text', l: 'Venue text (older programmes)', h: 'Used only when no venue is chosen above.', show: function (o) { return !!o.venue; } },
           { k: 'banner', t: 'image', l: 'Banner / flyer' },
-          { k: 'audience', t: 'text', l: 'For (audience)' },
           { k: 'dress_code', t: 'text', l: 'Dress code' },
           { k: 'register_link', t: 'url', l: 'Registration link' },
           { k: 'contact', t: 'group', l: 'Contact person', fields: [
@@ -139,7 +182,7 @@
           mapField,
           social
         ],
-        blank: function (name) { return { title: name, featured: false, dates: '', venue: 'GBM Headquarters, Osogbo' }; }
+        blank: function (name) { return { title: name, featured: false, category: 'other', audience: 'Everyone', scope: 'national', held_at: 'one_place', when: [{ start: '', end: '' }] }; }
       }
     }
   };

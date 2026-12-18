@@ -6,16 +6,28 @@ layout: default
      PROGRAMME PAGE — auto-generated from _programmes/*.md
      ══════════════════════════════════════════════ -->
 
+{% comment %}
+  Dates and places come from _data/calendar_build.json, which
+  tools/build-calendar.js makes from the "when", "location" and
+  "groups" fields when the site builds. Old programmes that only
+  have "dates" / "venue" text still show those.
+{% endcomment %}
+{% assign cb = site.data.calendar_build.programmes[page.slug] %}
+{% assign date_text = page.dates %}{% if cb and cb.date_label != "" %}{% assign date_text = cb.date_label %}{% endif %}
+{% assign where_text = page.venue %}{% if cb %}{% assign where_text = cb.where.text %}{% if cb.where.kind == "one" and cb.where.place %}{% assign where_text = cb.where.place.name %}{% endif %}{% endif %}
 <section class="programme-hero" {% if page.banner %}style="background-image: url('{{ page.banner | relative_url }}');"{% endif %}>
   <div class="programme-hero-overlay">
     <div class="container">
       <a href="{{ '/programmes/' | relative_url }}" class="back-link light">← All Programmes</a>
-      <span class="eyebrow">Special Programme</span>
+      <span class="eyebrow">{% if cb %}{{ cb.scope_label }}{% if cb.scope == "assemblies" %}: {% for a in cb.for_assemblies %}{{ a.short }}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}{% else %}Special Programme{% endif %}</span>
       <h1>{{ page.title }}</h1>
+      {% if page.theme %}<p class="programme-theme-line">“{{ page.theme }}”{% if page.scripture %} <span>{{ page.scripture }}</span>{% endif %}</p>{% endif %}
       <div class="programme-meta-row">
-        {% if page.dates %}<span class="meta-pill">📅 {{ page.dates }}</span>{% endif %}
+        {% if date_text and date_text != "" %}<span class="meta-pill">📅 {{ date_text }}</span>{% endif %}
         {% if page.time %}<span class="meta-pill">🕐 {{ page.time }}</span>{% endif %}
-        {% if page.venue %}<span class="meta-pill">📍 {{ page.venue }}</span>{% endif %}
+        {% if where_text and where_text != "" %}<span class="meta-pill">📍 {{ where_text }}</span>{% endif %}
+        {% if page.audience %}<span class="meta-pill">👥 {{ page.audience }}</span>{% endif %}
+        {% if cb and cb.status != "confirmed" %}<span class="meta-pill meta-pill-warn">{{ cb.status | capitalize }}</span>{% endif %}
       </div>
     </div>
   </div>
@@ -27,9 +39,57 @@ layout: default
     <!-- ── Left: main content ─────────────────── -->
     <div class="programme-main">
 
+      {% if content != "" %}
       <div class="programme-content">
         {{ content }}
       </div>
+      {% endif %}
+
+      {% if cb %}
+      {% if cb.dates.size > 1 %}
+      <div class="programme-section">
+        <h2>Dates</h2>
+        <ul class="programme-dates">
+          {% for d in cb.dates %}
+          <li><span class="pd-date">{{ d.label }}</span>{% if d.time != "" %}<span class="pd-time">{{ d.time }}</span>{% endif %}{% if d.note != "" %}<span class="pd-note">{{ d.note }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <div class="programme-section">
+        <h2>Where</h2>
+        {% if cb.where.kind == "each" %}
+        <p>Each assembly holds this programme in its own church{% if cb.scope == "assemblies" %}: {% else %}.{% endif %}</p>
+        <div class="pw-assemblies">
+          {% for a in cb.where.assemblies %}<a href="{{ a.url | relative_url }}">{{ a.short }}</a>{% endfor %}
+        </div>
+        {% elsif cb.where.kind == "groups" %}
+        <p>Assemblies meet in groups for this programme. Find your assembly:</p>
+        <div class="pw-groups">
+          {% for g in cb.where.groups %}
+          <div class="pw-group">
+            <h3>{{ g.name }}</h3>
+            {% if g.place %}<p class="pw-place"><strong>{% if g.place.url != "" %}<a href="{{ g.place.url | relative_url }}">{{ g.place.name }}</a>{% else %}{{ g.place.name }}{% endif %}</strong>{% if g.place.address != "" %}<br><span>{{ g.place.address }}</span>{% endif %}<br><a href="{{ g.place.map_link }}" target="_blank" rel="noopener">Open in Maps ↗</a></p>{% else %}<p class="pw-place">Venue to be announced</p>{% endif %}
+            <p class="pw-members">{% for a in g.assemblies %}<a href="{{ a.url | relative_url }}">{{ a.short }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+          </div>
+          {% endfor %}
+          {% if cb.where.rest.size > 0 %}
+          <div class="pw-group">
+            <h3>Other assemblies</h3>
+            {% if cb.where.place %}<p class="pw-place"><strong>{{ cb.where.place.name }}</strong>{% if cb.where.place.address != "" %}<br><span>{{ cb.where.place.address }}</span>{% endif %}</p>{% else %}<p class="pw-place">Venue to be announced</p>{% endif %}
+            <p class="pw-members">{% for a in cb.where.rest %}<a href="{{ a.url | relative_url }}">{{ a.short }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+          </div>
+          {% endif %}
+        </div>
+        {% elsif cb.where.place %}
+        <p class="pw-place"><strong>{% if cb.where.place.url != "" %}<a href="{{ cb.where.place.url | relative_url }}">{{ cb.where.place.name }}</a>{% else %}{{ cb.where.place.name }}{% endif %}</strong>{% if cb.where.place.address != "" %}<br><span>{{ cb.where.place.address }}</span>{% endif %}<br><a href="{{ cb.where.place.map_link }}" target="_blank" rel="noopener">Open in Maps ↗</a></p>
+        {% if cb.scope == "open" %}<p class="muted">Open to all: everyone is welcome, whatever assembly or church you come from.</p>{% else %}<p class="muted">All assemblies meet here.</p>{% endif %}
+        {% else %}
+        <p>Venue to be announced. <a href="{{ '/calendar/' | relative_url }}">Subscribe to the calendar</a> and it updates by itself when the venue is set.</p>
+        {% endif %}
+      </div>
+      {% endif %}
 
       <!-- Registration CTA -->
       {% if page.register_link %}
@@ -59,12 +119,12 @@ layout: default
       <div class="sidebar-card">
         <h3>Event Details</h3>
 
-        {% if page.dates %}
+        {% if date_text and date_text != "" %}
         <div class="sidebar-detail">
           <span class="sidebar-icon">📅</span>
           <div>
             <strong>Date(s)</strong>
-            <p>{{ page.dates }}</p>
+            {% if cb and cb.dates.size == 1 %}<p>{{ cb.dates[0].label }}</p>{% if cb.dates[0].time != "" %}<p class="sidebar-sub">{{ cb.dates[0].time }}</p>{% endif %}{% else %}<p>{{ date_text }}</p>{% endif %}
           </div>
         </div>
         {% endif %}
@@ -79,15 +139,14 @@ layout: default
         </div>
         {% endif %}
 
-        {% if page.venue %}
+        {% if where_text and where_text != "" %}
         <div class="sidebar-detail">
           <span class="sidebar-icon">📍</span>
           <div>
             <strong>Venue</strong>
-            <p>{{ page.venue }}</p>
-            {% if page.venue_address %}
-            <p class="sidebar-sub">{{ page.venue_address }}</p>
-            {% endif %}
+            {% if cb and cb.where.kind == "one" and cb.where.place %}<p>{{ cb.where.place.name }}</p>{% if cb.where.place.address != "" %}<p class="sidebar-sub">{{ cb.where.place.address }}</p>{% endif %}
+            {% elsif cb %}<p>{% if cb.where.kind == "each" %}At each assembly{% elsif cb.where.kind == "groups" %}By assembly group (see Where){% else %}To be announced{% endif %}</p>
+            {% else %}<p>{{ page.venue }}</p>{% if page.venue_address %}<p class="sidebar-sub">{{ page.venue_address }}</p>{% endif %}{% endif %}
           </div>
         </div>
         {% endif %}
@@ -118,6 +177,15 @@ layout: default
         </a>
         {% endif %}
       </div>
+
+      <!-- Add to calendar -->
+      {% if cb and cb.feed != "" %}
+      <div class="sidebar-card sidebar-cal">
+        <h3>Add to your calendar</h3>
+        <a href="{{ cb.feed | relative_url }}" class="btn btn-primary" download>{% if cb.dates.size > 1 %}Add all {{ cb.dates.size }} dates{% else %}Add this programme{% endif %} (.ics)</a>
+        <p class="sidebar-sub">Or <a href="{{ '/calendar/' | relative_url }}">subscribe to the whole church calendar</a>, nationally or for your assembly, so every programme appears by itself.</p>
+      </div>
+      {% endif %}
 
       <!-- Contact card -->
       {% if page.contact %}

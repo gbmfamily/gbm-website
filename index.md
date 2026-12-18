@@ -76,10 +76,11 @@ title: Home
         </div>
         <div class="programme-card-body">
           <h3>{{ programme.title }}</h3>
+          {% assign cb = site.data.calendar_build.programmes[programme.slug] %}
           <div class="programme-meta">
-            {% if programme.dates %}<span>📅 {{ programme.dates }}</span>{% endif %}
+            {% if cb and cb.date_label != "" %}<span>📅 {{ cb.date_label }}</span>{% elsif programme.dates %}<span>📅 {{ programme.dates }}</span>{% endif %}
             {% if programme.time %}<span>🕐 {{ programme.time }}</span>{% endif %}
-            {% if programme.venue %}<span>📍 {{ programme.venue }}</span>{% endif %}
+            {% if cb %}<span>📍 {% if cb.where.kind == "one" and cb.where.place %}{{ cb.where.place.name }}{% else %}{{ cb.where.text }}{% endif %}</span>{% elsif programme.venue %}<span>📍 {{ programme.venue }}</span>{% endif %}
           </div>
           <p>{{ programme.content | strip_html | truncate: 140 }}</p>
           <span class="card-link">Learn more →</span>
@@ -90,6 +91,24 @@ title: Home
   </div>
 </section>
 {% endif %}
+
+<!-- ═════════════ CHURCH CALENDAR ═════════════ -->
+<section class="section section-calendar">
+  <div class="container">
+    <div class="section-header-row reveal">
+      <div>
+        <span class="eyebrow">Church Calendar</span>
+        <h2>Coming Up</h2>
+      </div>
+      <a href="{{ '/calendar/' | relative_url }}" class="btn btn-ghost">Full Calendar →</a>
+    </div>
+    <div class="cal-upcoming reveal" data-gbm-upcoming data-limit="4" data-site="{{ site.url }}{{ site.baseurl }}" data-base="{{ site.baseurl }}">
+      <p class="muted">See every programme on the <a href="{{ '/calendar/' | relative_url }}">church calendar</a>.</p>
+    </div>
+  </div>
+</section>
+<script src="{{ '/assets/js/calendar-core.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/calendar.js' | relative_url }}" defer></script>
 
 <!-- ═════════════ WEEKLY SCHEDULE ═════════════ -->
 <section class="section section-dark section-schedule">

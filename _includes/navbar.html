@@ -29,6 +29,7 @@
       <li><a href="{{ '/assemblies/' | relative_url }}" {% if page.url contains '/assemblies' %}class="active" aria-current="page"{% endif %}>Assemblies</a></li>
       <li><a href="{{ '/fellowships/' | relative_url }}" {% if page.url contains '/fellowships' %}class="active" aria-current="page"{% endif %}>Fellowships</a></li>
       <li><a href="{{ '/programmes/' | relative_url }}" {% if page.url contains '/programmes' %}class="active" aria-current="page"{% endif %}>Programmes</a></li>
+      <li><a href="{{ '/calendar/' | relative_url }}" {% if page.url contains '/calendar' %}class="active" aria-current="page"{% endif %}>Calendar</a></li>
       {% for fam in settings.family_sites %}{% if fam.show_in_nav %}
       <li><a href="{{ fam.url }}" class="nav-external" target="_blank" rel="noopener">{{ fam.nav_label | default: fam.name }}<span aria-hidden="true">↗</span></a></li>
       {% endif %}{% endfor %}
@@ -48,6 +49,7 @@
       <li><a href="{{ '/assemblies/' | relative_url }}">Assemblies</a></li>
       <li><a href="{{ '/fellowships/' | relative_url }}">Fellowships</a></li>
       <li><a href="{{ '/programmes/' | relative_url }}">Programmes</a></li>
+      <li><a href="{{ '/calendar/' | relative_url }}">Calendar</a></li>
       {% for fam in settings.family_sites %}{% if fam.show_in_nav %}
       <li><a href="{{ fam.url }}" target="_blank" rel="noopener">{{ fam.nav_label | default: fam.name }} ↗</a></li>
       {% endif %}{% endfor %}

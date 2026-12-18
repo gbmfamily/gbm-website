@@ -62,7 +62,7 @@ To preview the site before pushing to GitHub:
 
 1. Open a terminal in the site folder
 2. Run `bundle install` (first time only)
-3. Run `bundle exec jekyll serve`
+3. Run `node tools/build-calendar.js` (makes the calendar files), then `bundle exec jekyll serve`
 4. Open your browser at `http://localhost:4000`
 
 The site will auto-reload when you save changes.
@@ -194,69 +194,64 @@ A description of what this fellowship is about and who it is for.
 
 ## How to add a Special Programme or Event
 
-1. Go to the `_programmes/` folder
-2. Create a new file — name it clearly (e.g. `revival-2027.md`)
-3. Fill in the fields
-4. Add `featured: true` to show it on the homepage
-5. Save and push — it appears on the Programmes page immediately
+Easiest: console → **Programmes** → **+ Add programme**. The console shows, at the bottom of each programme, where every assembly meets for it, worked out exactly as the website does.
+
+Every programme is on the **church calendar** at `/calendar/` and in the calendars people subscribe to:
+
+- `/calendar/gbm.ics`: the national calendar (national and open-to-all programmes)
+- `/calendar/<assembly>.ics`: one per assembly, e.g. `/calendar/ilesa.ics`: every national programme with the place *that* assembly meets, plus that assembly's own programmes
+- `/calendar/programmes/<programme>.ics`: every date of one programme
+
+These files, `/calendar/events.json` and `_data/calendar_build.json` are **made when the site builds** by `tools/build-calendar.js` (a step in `.github/workflows/pages.yml`), so they are not in the repository. To preview locally, run `node tools/build-calendar.js` before `bundle exec jekyll serve`. Never keep your own files in a `calendar/` folder: it is rebuilt each time.
 
 ### Full example programme file
 
 ```yaml
 ---
-title: Revival Night 2027
-dates: "Friday, March 5 — Sunday, March 7, 2027"
-time: "Starts 5:00 PM daily"
-venue: GBM Headquarters
-venue_address: No. 1, Grace Bible Mission Street, Oke-Oniti, Osogbo
+title: "Revival Night 2027"
+theme: "Fire on the Altar"
+scripture: "Leviticus 6:13"
+category: "conference"      # prayer, conference, retreat, service, celebration, camp, outreach, other (colour on the calendar)
+audience: "Everyone"        # who it is open to: Youths, Women, Teenagers and children…
+status: "confirmed"         # or tentative, postponed, cancelled
+scope: "national"           # national | open (open to all, no assembly arrangements) | assemblies (only some)
+# assemblies: ["ilesa", "bethel"]   # with scope: assemblies
+held_at: "by_group"         # one_place | by_group | each_assembly (each assembly runs its own)
+location: "assembly:oke-oniti"      # one_place: the venue. by_group: venue of assemblies in no group
+                                    # "assembly:<slug>", "place:<id from Calendar settings>", or any text
+groups:                     # with held_at: by_group
+  - group: "osogbo"         # a saved group (Calendar settings), and/or…
+    location: "assembly:oke-oniti"
+  - name: "Ilesa & Oke Ila"
+    assemblies: ["ilesa", "bethel", "oke-ila"]   # …assemblies ticked one by one
+    location: "Ilesa Town Hall"
+venue_address: "Ilesa"      # only for a venue typed as text
+when:                       # one line per date range; repeat for programmes held several times
+  - start: "2027-03-05"
+    end: "2027-03-07"
+    start_time: "17:00"     # optional: without times it is an all-day event
+    end_time: "21:00"
+    note: ""                # optional
+time: "Starts 5:00 PM daily"   # shown as text on the page
 
-# Banner image (shown as the hero background on the programme page)
 banner: /assets/img/revival-2027.jpeg
-
-featured: true   # set to false (or remove) once the programme is past
-
-audience: "All members and invited guests"
+featured: true
 dress_code: "Smart casual — white on Sunday"
-
 register_link: https://forms.gle/your-form-link
-
 contact:
   name: Pastor John Doe
   role: Programme Coordinator
   phone: "08012345678"
-  email: "revival@gbmfamily.org"
-  whatsapp: "+2348012345678"
-
-# Social media for this programme (optional)
-# social:
-#   facebook: "https://facebook.com/events/..."
-#   instagram: ""
-#   whatsapp: ""
-
-# Google Maps embed for the venue (optional)
-# map_embed: '<iframe src="..." ...></iframe>'
 ---
 
-Write a description of the programme here. What to expect, who should come, the theme.
+Write a description of the programme here.
 ```
 
-### Programme fields at a glance
+Older programmes that only have `dates` ("August 12–16, 2026") and `venue` text still work: the calendar reads the dates from the text.
 
-| Field | Required? | Notes |
-|---|---|---|
-| `title` | YES | Programme name |
-| `dates` | No | Date range as plain text |
-| `time` | No | Time info |
-| `venue` | No | Venue name |
-| `venue_address` | No | Full address — shown below venue name |
-| `banner` | No | Hero background image |
-| `featured` | No | `true` = shown on homepage. Remove or set `false` when past |
-| `audience` | No | Who the programme is for |
-| `dress_code` | No | Dress code if any |
-| `register_link` | No | URL to registration form — renders a Register button |
-| `contact` | No | Contact person block (name, role, phone, email, whatsapp) |
-| `social` | No | Programme-specific social links |
-| `map_embed` | No | Google Maps embed for the venue |
+### Calendar settings (`_data/calendar.json`)
+
+Console → **Calendar settings**: the words at the top of the calendar page, a yellow notice, **saved locations** (camps, halls: `id`, `name`, `address`, `map_link`) and **saved groups of assemblies** (`id`, `name`, `assemblies`). A location or group keeps its `id` when renamed, so programmes that use it still find it.
 
 **To remove a programme from the homepage once it's past:**
 - Change `featured: true` to `featured: false`, or delete the file entirely

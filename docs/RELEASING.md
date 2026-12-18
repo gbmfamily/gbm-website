@@ -12,7 +12,7 @@ node tools/make-update.js --since v1.0.0 --version 1.0.1 --title "Short title th
 git tag v1.0.1
 ```
 - `--requires` defaults to the `--since` tag's version. Versions go in order: patch for fixes, minor for features.
-- Code updates leave out the owner's content by default (`_data/{home,about,settings,leadership,weekly_schedule}.json`, `_assemblies/`, `_fellowships/`, `_programmes/`, `_posts/`, `assets/img/uploads/`). Add `--with-content` only for a real content change, after asking the owner for **Download a copy of the content** and building on it. Keep the list in step with `contentPaths` in `admin/config.js`.
+- Code updates leave out the owner's content by default (`_data/{home,about,settings,leadership,weekly_schedule,calendar}.json`, `_assemblies/`, `_fellowships/`, `_programmes/`, `_posts/`, `assets/img/uploads/`). Add `--with-content` only for a real content change, after asking the owner for **Download a copy of the content** and building on it. Keep the list in step with `contentPaths` in `admin/config.js`.
 - A full install (first install or repair): `node tools/make-update.js --full --version X.Y.Z --out dist/gbm-website-install-X.Y.Z.gbm`. Add `--delete a,b` for retired files.
 - Write notes in plain words for the owner: what changed and anything to do after installing.
 

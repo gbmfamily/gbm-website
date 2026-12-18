@@ -1,0 +1,24 @@
+{
+  "intro": "Every national programme of Grace Bible Mission, and where your assembly meets for each one. Subscribe once and new programmes appear in your phone's calendar by themselves.",
+  "note": "The 2027 programme is tentative. Dates and venues may still change: subscribed calendars update automatically when they do.",
+  "locations": [
+    {
+      "id": "camp-young",
+      "name": "Camp Young",
+      "address": "Ede, Osun State",
+      "map_link": ""
+    }
+  ],
+  "assembly_groups": [
+    {
+      "id": "osogbo",
+      "name": "Osogbo assemblies",
+      "assemblies": ["oke-oniti", "agunbelewo", "ayekale", "iludun", "ilupeju", "ogo-oluwa", "olude", "solution"]
+    },
+    {
+      "id": "ilesa",
+      "name": "Ilesa assemblies",
+      "assemblies": ["ilesa", "bethel"]
+    }
+  ]
+}

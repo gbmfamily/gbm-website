@@ -1,3 +1,13 @@
+# Release 1.3.0 (December 2026)
+
+- **People** (`_people/<slug>.md`, pages at `/people/<slug>/`, directory at `/people/`): name, `honorific`, `pastor`, `status` (active / retired / late), `photo`, `summary` + body profile, `assembly` (worships at), `ordained` / `retired` / `born` / `died` years, `phone`, `email`, `links`, `roles` (`title`, `at`: `assembly:<slug>` / `fellowship:<slug>` / `national` / text, `from`, `to`, `current`, `note`) and `milestones` (`year`, `text`). The honorific is not called `title` because Jekyll uses `page.title`.
+- **Rule**: who leads a place now is set on the place (`pastor: { person, since }` on assemblies, `leadership: [{ person, role, since, phone }]` on fellowships, `[{ person, title, since, bio }]` in `_data/leadership.json`); other current duties and all past positions are set on the person. Typed `name` entries still work and are matched to a person by name (honorifics and middle initials ignored; a lone surname if unique).
+- **`assets/js/people-core.js`** (shared by the console and `tools/build-people.js`) builds current positions, timelines, other pastors / leaders / past leaders per assembly, past leaders per fellowship, national leadership and the directory groups. **`tools/build-people.js`** writes `_data/people_build.json` (gitignored) in a new workflow step; templates fall back to the person's own file or the typed name when it is missing.
+- **Templates**: `_layouts/person.html`, `pages/people.md`, `_includes/person-avatar.html`, `_includes/person-row.html`; assembly, fellowship, About and Assemblies pages read people. `<title>` and description of person pages come from the person. Menu (phones) and footer link to Pastors & Leaders.
+- **Console**: People collection with search and "Worth checking" warnings, an "On the website" panel per person, field types `person` (pick or add, legacy-name linking, handover to past positions), `place`, `assembly`, `year`; "People in this assembly" and fellowship "Past leaders" panels; deleting a person takes them off every place.
+- **Content** (`--with-content`): nine people from the existing leadership, Oke-Oniti pastor and fellowship leaders; those places now point to them. `_people/` added to the content paths (`admin/config.js`, `tools/make-update.js`).
+- Leader photos on the About page fill their card (an older rule made them 56px).
+
 # Release 1.2.1 (December 2026)
 
 - **Content**: national leadership. The three Assistant General Overseers with their full titles: Pastor Femi Odetunde (Missions), Pastor Femi Olunlade (Planning), Pastor Adebayo O. Obasa (Admin) & General Secretary (`_data/leadership.json`, shipped with `--with-content`).

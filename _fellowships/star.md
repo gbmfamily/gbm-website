@@ -5,7 +5,7 @@ schedule: Check weekly announcements for meeting dates
 note: Meeting details are shared through weekly announcements.
 banner: /assets/img/star-logo.png
 leadership:
-  - name: Joshua Olunlade
+  - person: joshua-olunlade
     role: President
 #     phone: 
 #     photo: /assets/img/people/joshua-olunlade.jpg

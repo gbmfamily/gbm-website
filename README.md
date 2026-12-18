@@ -62,7 +62,7 @@ To preview the site before pushing to GitHub:
 
 1. Open a terminal in the site folder
 2. Run `bundle install` (first time only)
-3. Run `node tools/build-calendar.js` (makes the calendar files), then `bundle exec jekyll serve`
+3. Run `node tools/build-calendar.js` and `node tools/build-people.js` (make the calendar and people files), then `bundle exec jekyll serve`
 4. Open your browser at `http://localhost:4000`
 
 The site will auto-reload when you save changes.
@@ -88,14 +88,8 @@ service_times:
   - "Sunday Service — 10:00 AM"
 
 pastor:
-  name: Pastor John Oladele
-  photo: /assets/img/pastors/pastor-oladele.jpg   # leave blank if no photo
-  phone: "08012345678"
-
-supporting_leaders:
-  - name: Dcn. Amos Fadeyi
-    role: Deacon
-    photo:
+  person: john-oladele     # the file _people/john-oladele.md (see "Pastors & leaders")
+  since: 2019              # optional
 
 # Banner image at the top of the assembly page (optional)
 # Upload to assets/img/assemblies/ — recommended size: 1400 × 500px
@@ -129,10 +123,9 @@ A short description of this assembly — who they serve and the community they a
 | `name` | YES | Full name shown as the page heading |
 | `address` | YES | Full physical address |
 | `service_times` | YES | List — add as many lines as needed |
-| `pastor.name` | No | If blank or "To Be Updated", the Leadership section is hidden |
-| `pastor.photo` | No | Path to photo in `assets/img/`. Leave blank for initial letter placeholder |
-| `pastor.phone` | No | Wrap in quotes: `"08012345678"` |
-| `supporting_leaders` | No | Remove the whole block if there are none |
+| `pastor.person` | No | The assembly pastor, chosen from People (`_people/<slug>.md`). Their photo, phone and profile come from there. Without it the Pastors & Leaders section shows only other pastors and past leaders, or is hidden |
+| `pastor.since` | No | Year they became pastor here |
+| `pastor.name` / `photo` / `phone` | Older pages | A typed name still shows, and links to a person with the same name |
 | `banner` | No | Hero image at top of page. Without it, the default dark blue header shows |
 | `social` | No | Per-assembly social links (see Social Media section) |
 | `map_embed` | No | Google Maps iframe — the map section only appears when this is filled |
@@ -168,10 +161,9 @@ note: Confirm dates via weekly announcements.
 #   whatsapp: ""
 
 leadership:
-  - name: Bro. Samuel Ojo
+  - person: samuel-ojo     # the file _people/samuel-ojo.md
     role: Coordinator
-    phone: "07012345678"
-    photo:
+    since: 2024            # optional
 ---
 
 A description of what this fellowship is about and who it is for.
@@ -188,7 +180,7 @@ A description of what this fellowship is about and who it is for.
 | `note` | No | A small note shown in the info bar (e.g. "confirm via announcements") |
 | `banner` | No | Image shown in the hero and on the listing card |
 | `social` | No | Per-fellowship social links |
-| `leadership` | No | Remove the whole block if details are unavailable |
+| `leadership` | No | Leaders chosen from People: `person`, `role`, `since`, and an optional `phone` for this fellowship. Older entries with a typed `name` still work |
 
 ---
 
@@ -283,19 +275,64 @@ The schedule appears on both the Homepage and the About page automatically.
 Easiest: console → **National leadership**. Or open `_data/leadership.json`.
 
 - The **first entry** is the General Overseer — displayed as a large featured card
-- All other entries appear in the grid below
-- The `bio` field only shows on the General Overseer's featured card
+- All other entries appear in the grid below; every card links to the person's page
+- `bio` only shows on the General Overseer's card; without it, their short profile from People is used
 
 ```json
 [
-  { "name": "Pastor Kayode Ajayi", "title": "General Overseer", "photo": "/assets/img/general-overseer.jpg", "bio": "A short bio paragraph." },
-  { "name": "Pastor Kayode Olarinre", "title": "Deputy General Overseer", "photo": "/assets/img/dgo.jpg" }
+  { "person": "kayode-ajayi", "title": "General Overseer" },
+  { "person": "kayode-olarinre", "title": "Deputy General Overseer", "since": 2015 }
 ]
 ```
 
-**To add a photo for a leader:**
-1. Upload the photo to `assets/img/` (recommended: 400×400px square, named clearly e.g. `pastor-olarinre.jpg`)
-2. Fill in the `photo:` field with the path: `/assets/img/pastor-olarinre.jpg`
+Photos belong to the person: console → **People** → their page → Photo.
+
+---
+
+## Pastors & leaders (People)
+
+Every pastor, leader and officer has a file in `_people/` and a page at `/people/<slug>/`, listed on **/people/** (Pastors & Leaders) with a search box. Console → **People**.
+
+The rule: **who leads a place now is chosen on the place** (assembly pastor on the assembly, leaders on the fellowship, National leadership), and **everything else is set on the person**: other current duties, every past position, where they worship, ordination, status.
+
+```yaml
+---
+name: Kayode Olarinre
+honorific: Pastor          # shown before the name: Pastor, Deacon, Deaconess, Bro., Sis. …
+pastor: true
+status: active             # active | retired | late
+photo: /assets/img/dgo.jpg
+summary: Two or three sentences.
+assembly: oke-oniti        # where they worship now
+ordained: 1995             # year, shown in the timeline
+retired:                   # year (status: retired)
+born:                      # years, shown for status: late
+died:
+phone: ""
+email: ""
+links:
+  - url: https://facebook.com/…
+    label: Facebook          # optional
+roles:                     # other duties now (current: true) and every past position
+  - title: Assembly Pastor
+    at: assembly:ilesa       # assembly:<slug> | fellowship:<slug> | national | any text
+    from: 2005
+    to: 2012
+  - title: National Youth Coordinator
+    at: national
+    from: 2019
+    current: true
+milestones:                # other moments in the timeline
+  - year: 1990
+    text: Gave his life to Christ
+---
+Full profile (optional).
+```
+
+- Assembly pages show the assembly pastor, other pastors who worship there (with their duties), other leaders from that assembly, and past leaders (from people's past `roles`).
+- Fellowship pages link their leaders and list past leaders; the About page links every national leader.
+- Late people leave every current position on the site and are shown "of blessed memory".
+- `tools/build-people.js` connects all this into `_data/people_build.json` when the site builds (a step in `.github/workflows/pages.yml`); the rules are in `assets/js/people-core.js`, which the console also uses. To preview locally, run `node tools/build-people.js` before `bundle exec jekyll serve`.
 
 ---
 
@@ -405,6 +442,8 @@ gbm-website/
 │   ├── masterlife-2026.md
 │   └── ...                 ← Add new programmes here
 │
+├── _people/                ← One .md file per pastor, leader or officer (/people/<slug>/)
+│
 ├── _posts/                 ← Announcements (date-named, e.g. 2026-09-01-title.md)
 │
 ├── _data/
@@ -490,10 +529,10 @@ gbm-website/
 
 ## Things still to complete
 
-- [ ] Add photos for Deputy GO and all AGOs (`_data/leadership.json` or the console)
+- [ ] Add photos for the AGOs (console → People)
 - [ ] Add Google Maps embeds for: Ibadan, Oba, Ilupeju, Solution, Bethel assemblies
 - [ ] Add banner images for: Women of Grace, Aquila & Priscilla, Bride of the Lord fellowships
-- [ ] Fill in pastor names for all assemblies that say "To Be Updated"
+- [ ] Add the assembly pastors in People and choose them on each assembly
 - [ ] Add assembly-level social media links where available
 - [ ] Upload banner photos for each assembly page
 - [ ] Set up site-wide social media (Facebook, Instagram) in `_data/settings.json` or the console

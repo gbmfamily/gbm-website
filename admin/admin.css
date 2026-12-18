@@ -191,3 +191,22 @@ textarea.bad { border-color: #d92d20; }
 .cal-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .cal-table td.warn { color: #a1360b; font-weight: 600; }
 .tag.major { background: #fde8e4; color: #c23310; }
+
+/* People (release 1.3.0) */
+.person-legacy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; font-size: .86rem; }
+.person-picked { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; font-size: .86rem; }
+.people-panel h2 { margin-bottom: 8px; }
+.people-panel h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 14px 0 6px; font-family: inherit; }
+.pp-now { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
+.pp-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; }
+button.pp-line { cursor: pointer; }
+button.pp-line:hover { border-color: var(--red); }
+.pp-line .go { margin-left: auto; color: var(--red); font-weight: 700; }
+.warn { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .86rem; }
+.warn-panel { background: #fff7ed; border-color: #fed7aa; margin-top: 12px; }
+.warn-panel ul { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; color: #9a3412; }
+.people-tools { margin-bottom: 16px; }
+.people-search { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.card.hidden { display: none; }
+.year-input { max-width: 140px; }
+.linkish.small { font-size: .8rem; }

@@ -30,6 +30,10 @@ collections:
   programmes:
     output: true
     permalink: /programmes/:slug/
+  # One file per person (pastors, leaders, officers): _people/<slug>.md
+  people:
+    output: true
+    permalink: /people/:slug/
 
 # ── Default front matter ──────────────────────────────────────
 defaults:
@@ -60,6 +64,11 @@ defaults:
       type: programmes
     values:
       layout: programme
+  - scope:
+      path: ""
+      type: people
+    values:
+      layout: person
 
   # The console at /admin/ stays out of the sitemap
   - scope:

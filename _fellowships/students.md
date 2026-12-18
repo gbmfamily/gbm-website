@@ -6,10 +6,8 @@ note: Meeting schedule announced weekly — follow our announcements page for up
 external_url: https://gbmsf.org
 external_label: Visit gbmsf.org
 leadership:
-  - name: Bro. Victor Fala
+  - person: victor-fala
     role: General Secretary
-    phone: "09071397284"
-    photo:
 banner: /assets/img/students-teens.jpg
 ---
 

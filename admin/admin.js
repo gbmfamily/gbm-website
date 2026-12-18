@@ -326,7 +326,7 @@
     { group: 'Overview', items: [{ page: 'home', label: 'Home', icon: '📋' }] },
     { group: 'Pages', items: [{ page: 'data:home' }, { page: 'data:about' }] },
     { group: 'Programmes', items: [{ page: 'data:weekly_schedule' }, { page: 'col:programmes' }, { page: 'data:calendar' }] },
-    { group: 'Church', items: [{ page: 'col:assemblies' }, { page: 'col:fellowships' }, { page: 'data:leadership' }] },
+    { group: 'Church', items: [{ page: 'col:assemblies' }, { page: 'col:fellowships' }, { page: 'data:leadership' }, { page: 'col:people' }] },
     { group: 'Website', items: [{ page: 'data:settings' }, { page: 'photos', label: 'Photos', icon: '🖼️' }, { page: 'updates', label: 'Updates', icon: '⬆️' }] }
   ];
   function navInfo(it) {
@@ -426,7 +426,7 @@
     var sc = S.data[key];
     main.appendChild(pageHead(sc.title, sc.intro, viewLink(key === 'about' ? '/about/' : key === 'calendar' ? '/calendar/' : '/')));
     var form = h('div', { class: 'form' });
-    if (sc.root === 'repeat') form.appendChild(repeatField({ k: '_root', l: sc.title, item: sc.item, fields: sc.fields }, { _root: work.data[key] }, function (v) { work.data[key] = v; }));
+    if (sc.root === 'repeat') form.appendChild(repeatField({ k: '_root', l: sc.title, item: sc.item, fields: sc.fields, title: sc.itemTitle }, { _root: work.data[key] }, function (v) { work.data[key] = v; }));
     else fields(form, sc.fields, work.data[key]);
     main.appendChild(form);
   }
@@ -435,6 +435,8 @@
   function pageCollection(main, c) {
     var sc = S.collections[c], items = work.col[c];
     main.appendChild(pageHead(sc.title, sc.intro, h('button', { class: 'btn primary', onclick: function () { newItem(c); }, text: '+ Add ' + sc.item })));
+    var model = c === 'people' ? peopleModel() : null;
+    if (c === 'people') main.appendChild(peopleListTools(model));
     var paths = Object.keys(items).sort(function (a, b) {
       var A = items[a].front, B = items[b].front;
       if (!!A.headquarters !== !!B.headquarters) return A.headquarters ? -1 : 1;
@@ -444,17 +446,20 @@
     var grid = h('div', { class: 'cards' });
     paths.forEach(function (p) {
       var f = items[p].front, status = !orig.col[c][p] ? 'new' : (mdKey(items[p]) !== mdKey(orig.col[c][p]) ? 'edit' : '');
-      var img = f.banner || (f.pastor && f.pastor.photo) || '';
-      grid.appendChild(h('button', { class: 'card', onclick: function () { go('col:' + c, { item: p }); } },
+      var img = f.banner || f.photo || (f.pastor && (f.pastor.photo || (f.pastor.person && (personFront(f.pastor.person) || {}).photo))) || '';
+      var pm = model ? model.people[slugOf(p)] : null;
+      grid.appendChild(h('button', { class: 'card', 'data-search': pm ? pm.search + ' ' + String(f.name || '').toLowerCase() : null, onclick: function () { go('col:' + c, { item: p }); } },
         thumb(img, f[sc.nameKey]),
         h('div', { class: 'card-body' },
           h('strong', { text: f[sc.nameKey] || '(no name)' }),
-          h('span', { class: 'muted small', text: f.address || f.tagline || whenText(f) || f.dates || p.split('/').pop() }),
+          h('span', { class: 'muted small', text: pm ? (pm.primary || (pm.assembly ? 'Worships at ' + pm.assembly.short : 'No position yet')) : f.address || f.tagline || whenText(f) || f.dates || p.split('/').pop() }),
           h('div', { class: 'badges' },
             f.headquarters ? h('span', { class: 'tag ok', text: 'Headquarters' }) : null,
             f.major ? h('span', { class: 'tag major', text: 'Major' }) : null,
             f.featured ? h('span', { class: 'tag ok', text: 'On home page' }) : null,
             f.external_url ? h('span', { class: 'tag', text: 'Own website' }) : null,
+            pm && pm.pastor ? h('span', { class: 'tag', text: 'Pastor' }) : null,
+            pm && pm.status !== 'active' ? h('span', { class: 'tag st-content', text: pm.status === 'late' ? 'Late' : 'Retired' }) : null,
             status ? h('span', { class: 'tag ' + status, text: status === 'new' ? 'New' : 'Edited' }) : null))));
     });
     Object.keys(orig.col[c]).forEach(function (p) {
@@ -501,12 +506,17 @@
       form.appendChild(calendarPreview(item, p));
       fields(form, sc.fields.slice(cut), item.front);
     } else fields(form, sc.fields, item.front);
+    if (c === 'people') main.appendChild(personPanel(slug));
+    if (c === 'assemblies') form.appendChild(assemblyPeoplePanel(slug));
+    if (c === 'fellowships') form.appendChild(fellowshipPeoplePanel(slug));
     form.appendChild(h('div', { class: 'field' }, h('label', { text: sc.bodyLabel }),
       markdownArea(item.body, function (v) { item.body = v; changed(); }),
       h('p', { class: 'help', text: 'Leave a blank line between paragraphs. **Two stars** for bold, [text](https://link) for a link.' })));
     form.appendChild(h('div', { class: 'danger-zone' },
       h('button', { class: 'btn danger', onclick: function () {
-        if (!confirm('Delete "' + (item.front[sc.nameKey] || p) + '"? Its page will be removed from the website when you publish.')) return;
+        var refs = c === 'people' ? PeopleCore.references(slug, peopleInput()) : [];
+        if (!confirm('Delete "' + (item.front[sc.nameKey] || p) + '"? Its page will be removed from the website when you publish.' + (refs.length ? '\n\nThey are also taken off: ' + refs.join(', ') + '.' : ''))) return;
+        if (c === 'people') unlinkPerson(slug);
         delete work.col[c][p]; changed(); go('col:' + c);
       }, text: 'Delete this ' + sc.item })));
     main.appendChild(form);
@@ -546,6 +556,7 @@
     if (f.t === 'repeat') return repeatField(f, obj, function (v) { obj[f.k] = v; });
     if (f.t === 'list') return listField(f, obj);
     if (f.t === 'assemblies') return assembliesField(f, obj);
+    if (f.t === 'person') return personField(f, obj);
     var id = 'f' + Math.random().toString(36).slice(2, 9);
     var wrap = h('div', { class: 'field' + (f.t === 'bool' ? ' bool' : '') });
     var val = obj[f.k];
@@ -574,6 +585,14 @@
       } }));
       else if (f.t === 'time') wrap.appendChild(h('input', { id: id, type: 'time', value: val == null ? '' : CalCore.toTime(val), onchange: function (e) { set(e.target.value); } }));
       else if (f.t === 'location') wrap.appendChild(locationField(id, f, val, set));
+      else if (f.t === 'place') wrap.appendChild(placeField(id, val, set));
+      else if (f.t === 'assembly') wrap.appendChild(h('select', { id: id, onchange: function (e) { set(e.target.value); } }, h('option', { value: '', text: 'Not set' }),
+        assemblyList().map(function (a) { return h('option', { value: a.slug, text: a.name, selected: a.slug === val }); }),
+        val && !assemblyList().some(function (a) { return a.slug === val; }) ? h('option', { value: val, text: val + ' (no longer exists: choose again)', selected: true }) : null));
+      else if (f.t === 'year') wrap.appendChild(h('input', { id: id, type: 'text', inputmode: 'numeric', maxlength: 4, class: 'year-input', placeholder: 'e.g. ' + new Date().getFullYear(), value: val == null ? '' : String(val), oninput: function (e) {
+        var v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v !== e.target.value) e.target.value = v;
+        obj[f.k] = v.length === 4 ? Number(v) : v; changed(); e.target.classList.toggle('bad', !!v && v.length !== 4);
+      } }));
       else if (f.t === 'suggest') {
         var dlId = id + '-dl';
         wrap.appendChild(h('input', { id: id, type: 'text', list: dlId, value: val == null ? '' : String(val), oninput: function (e) { set(e.target.value); } }));
@@ -644,9 +663,214 @@
     return fs;
   }
 
+  // ── People (release 1.3.0) ─────────────────────────────────
+  // Who leads a place now is chosen on the place (assembly pastor,
+  // fellowship leaders, National leadership); everything else lives on
+  // the person. assets/js/people-core.js connects them, here and on the site.
+  var PeopleCore = window.GBMPeople;
+  var HONOR = { pastor: 'Pastor', pst: 'Pastor', rev: 'Rev.', reverend: 'Rev.', dr: 'Dr.', dcn: 'Deacon', deacon: 'Deacon', dcns: 'Deaconess', deaconess: 'Deaconess', bro: 'Bro.', brother: 'Bro.', sis: 'Sis.', sister: 'Sis.', elder: 'Elder', evang: 'Evangelist', evangelist: 'Evangelist', mr: 'Mr.', mrs: 'Mrs.', miss: 'Miss', prof: 'Prof.' };
+  function slugOf(p) { return String(p || '').split('/').pop().replace(/\.md$/, ''); }
+  function peopleInput() {
+    function col(c) { return Object.keys(work.col[c] || {}).map(function (p) { return { slug: slugOf(p), front: work.col[c][p].front || {}, body: work.col[c][p].body || '' }; }); }
+    return { people: col('people'), assemblies: col('assemblies'), fellowships: col('fellowships'), leadership: Array.isArray(work.data.leadership) ? work.data.leadership : [] };
+  }
+  function peopleModel() { return PeopleCore.build(peopleInput()); }
+  function personPath(slug) { return S.collections.people.dir + '/' + slug + '.md'; }
+  function personFront(slug) { var it = work && work.col.people && work.col.people[personPath(slug)]; return it ? it.front || (it.front = {}) : null; }
+  function personName(slug) { var f = personFront(slug); return f ? PeopleCore.display({ name: f.name || slug, title: f.honorific }) : slug + ' (not in People)'; }
+  function placeName(at) {
+    at = String(at || '');
+    if (at.toLowerCase() === 'national') return 'National';
+    var m = at.match(/^(assembly|fellowship):(.+)$/);
+    if (!m) return at;
+    var it = work.col[m[1] === 'assembly' ? 'assemblies' : 'fellowships'][(m[1] === 'assembly' ? '_assemblies/' : '_fellowships/') + m[2] + '.md'];
+    return it ? String(it.front.name || m[2]).replace(/^GBM\s+/i, '') : m[2] + ' (no longer exists)';
+  }
+  function roleWords() {
+    var out = [];
+    Object.keys(work.col.people || {}).forEach(function (p) { (work.col.people[p].front.roles || []).forEach(function (r) { if (r && r.title) out.push(String(r.title)); }); });
+    Object.keys(work.col.fellowships || {}).forEach(function (p) { (work.col.fellowships[p].front.leadership || []).forEach(function (r) { if (r && r.role) out.push(String(r.role)); }); });
+    return out;
+  }
+  function peopleList() {
+    return Object.keys(work.col.people || {}).map(function (p) { var f = work.col.people[p].front || {}; return { slug: slugOf(p), f: f, name: String(f.name || slugOf(p)) }; })
+      .sort(function (a, b) { return PeopleCore.norm(a.name).localeCompare(PeopleCore.norm(b.name)); });
+  }
+  // A new person from a typed name ("Pst. Adeniyi" → title Pastor, name Adeniyi)
+  function createPerson(typed, extra) {
+    var words = String(typed || '').trim().split(/\s+/), honorific = '';
+    var first = (words[0] || '').toLowerCase().replace(/\./g, '');
+    if (words.length > 1 && HONOR[first]) { honorific = HONOR[first]; words.shift(); }
+    var name = words.join(' ');
+    if (!name) return '';
+    var slug = slugify(name), path = personPath(slug), n = 2;
+    while (work.col.people[path] || orig.col.people[path] || base.entries[path]) { path = personPath(slug + '-' + n); n++; }
+    var front = { name: name, status: 'active' };
+    if (honorific) front.honorific = honorific;
+    if (/^(Pastor|Rev\.)$/.test(honorific)) front.pastor = true;
+    if (extra && extra.photo) front.photo = extra.photo;
+    if (extra && extra.phone) front.phone = String(extra.phone);
+    work.col.people[path] = { front: front, body: '' };
+    toast((honorific ? honorific + ' ' : '') + name + ' added to People. Add their photo and profile there.');
+    return slugOf(path);
+  }
+  // Someone leaves a place: keep it in their timeline as a past position
+  function handover(kind, obj, old, now) {
+    var f = personFront(old); if (!f) return;
+    var year = new Date().getFullYear();
+    var at = kind === 'national' ? 'national' : kind + ':' + slugOf(route.item);
+    var title = kind === 'assembly' ? 'Assembly Pastor' : kind === 'fellowship' ? (obj.role || 'Leader') : (obj.title || 'National leadership');
+    var span = obj.since ? obj.since + '–' + year : 'until ' + year;
+    if (!confirm(personName(old) + ' is no longer ' + title + (kind === 'national' ? '' : ' of ' + placeName(at)) + '?\n\nOK = add "' + title + ', ' + placeName(at) + ', ' + span + '" to their past positions (it shows in their timeline and as a past leader).\nCancel = just change it (use this to correct a mistake).')) return;
+    if (!Array.isArray(f.roles)) f.roles = [];
+    var r = { title: title, at: at, to: year };
+    if (obj.since) r.from = obj.since;
+    f.roles.push(r);
+    if (now) obj.since = year; else delete obj.since;
+    toast('Added to ' + personName(old) + '\'s past positions. Check the years on their page in People.');
+  }
+  function personField(f, obj) {
+    var id = 'f' + Math.random().toString(36).slice(2, 9);
+    var val = String(obj[f.k] || '');
+    var wrap = h('div', { class: 'field person-field' }, h('label', { for: id, text: f.l }));
+    var list = peopleList();
+    function opts(filter) { return list.filter(filter).map(function (x) { return h('option', { value: x.slug, text: PeopleCore.display({ name: x.name, title: x.f.honorific }) }); }); }
+    var act = function (x) { return (x.f.status || 'active') === 'active'; };
+    var sel = h('select', { id: id },
+      h('option', { value: '', text: f.none || 'Choose a person…' }),
+      h('optgroup', { label: 'Pastors' }, opts(function (x) { return act(x) && x.f.pastor; })),
+      h('optgroup', { label: 'Others' }, opts(function (x) { return act(x) && !x.f.pastor; })),
+      h('optgroup', { label: 'Retired' }, opts(function (x) { return x.f.status === 'retired'; })),
+      h('optgroup', { label: 'Late' }, opts(function (x) { return x.f.status === 'late'; })),
+      h('option', { value: '__new', text: '+ Add a new person…' }));
+    if (val && !personFront(val)) sel.appendChild(h('option', { value: val, text: val + ' (not in People: choose again)' }));
+    sel.value = val;
+    function change(v) {
+      var old = String(obj[f.k] || '');
+      if (old && old !== v && f.handover && personFront(old)) handover(f.handover, obj, old, v);
+      if (v) { obj[f.k] = v; delete obj.name; delete obj.photo; if (f.handover !== 'fellowship') delete obj.phone; }
+      else delete obj[f.k];
+      changed(); redraw();
+    }
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      if (v === '__new') {
+        var typed = prompt('Name of the new person, e.g. Pastor Kayode Olarinre:', obj.name && !PeopleCore.isPlaceholder(obj.name) ? obj.name : '');
+        if (!typed || !typed.trim()) { sel.value = val; return; }
+        v = createPerson(typed, obj);
+        if (!v) { sel.value = val; return; }
+      }
+      change(v);
+    });
+    wrap.appendChild(sel);
+    if (!val && obj.name && !PeopleCore.isPlaceholder(obj.name)) {
+      var m = peopleModel().match(obj.name);
+      wrap.appendChild(h('div', { class: 'person-legacy' },
+        h('span', {}, 'Typed as “' + obj.name + '”, so it does not link to a page. '),
+        m ? h('button', { type: 'button', class: 'btn ghost small', onclick: function () { change(m); }, text: 'Link to ' + personName(m) })
+          : h('button', { type: 'button', class: 'btn ghost small', onclick: function () { var s = createPerson(obj.name, obj); if (s) change(s); }, text: 'Make “' + obj.name + '” a person' })));
+    }
+    var pf = val && personFront(val);
+    if (pf) {
+      var st = pf.status || 'active';
+      wrap.appendChild(h('div', { class: 'person-picked' },
+        st === 'late' ? h('span', { class: 'tag delete', text: 'Marked late: not shown here on the website' }) : st === 'retired' ? h('span', { class: 'tag st-content', text: 'Retired' }) : null,
+        h('button', { type: 'button', class: 'linkish', onclick: function () { go('col:people', { item: personPath(val) }); }, text: 'Open ' + personName(val) + ' in People →' })));
+    }
+    if (f.h) wrap.appendChild(h('p', { class: 'help', text: f.h }));
+    return wrap;
+  }
+  function placeField(id, val, set) {
+    val = val == null ? '' : String(val);
+    var asm = assemblyList(), fel = Object.keys(work.col.fellowships || {}).map(function (p) { return { slug: slugOf(p), name: String(work.col.fellowships[p].front.name || slugOf(p)) }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var isRef = val === '' || /^(assembly|fellowship):/.test(val) || val.toLowerCase() === 'national';
+    var sel = h('select', { id: id },
+      h('option', { value: '', text: 'Choose where…' }),
+      h('option', { value: 'national', text: 'National (the whole mission)' }),
+      h('optgroup', { label: 'Assemblies' }, asm.map(function (a) { return h('option', { value: 'assembly:' + a.slug, text: a.name }); })),
+      h('optgroup', { label: 'Fellowships' }, fel.map(function (x) { return h('option', { value: 'fellowship:' + x.slug, text: x.name }); })),
+      h('option', { value: '__other', text: 'Somewhere else: type it…' }));
+    if (isRef && val && !sel.querySelector('option[value="' + val.replace(/"/g, '') + '"]')) sel.appendChild(h('option', { value: val, text: val + ' (no longer exists: choose again)' }));
+    sel.value = isRef ? (val.toLowerCase() === 'national' ? 'national' : val) : '__other';
+    var other = h('input', { type: 'text', class: isRef ? 'hidden' : '', placeholder: 'e.g. Building Committee, or a church before GBM', value: isRef ? '' : val, oninput: function (e) { set(e.target.value); } });
+    sel.addEventListener('change', function () {
+      if (sel.value === '__other') { other.classList.remove('hidden'); set(other.value || ''); other.focus(); }
+      else { other.classList.add('hidden'); set(sel.value); }
+    });
+    return h('div', { class: 'loc-field' }, sel, other);
+  }
+  function personLine(ref, text) {
+    var go_ = ref && ref.slug ? function () { go('col:people', { item: personPath(ref.slug) }); } : null;
+    return h(go_ ? 'button' : 'div', { type: go_ ? 'button' : null, class: 'pp-line', onclick: go_ }, h('strong', { text: ref ? ref.display : '' }), text ? h('span', { class: 'muted small', text: text }) : null, go_ ? h('span', { class: 'go', text: '→' }) : null);
+  }
+  function yrs(r) { return r.from ? r.from + (r.to && r.to !== r.from ? '–' + r.to : '') : r.to ? 'until ' + r.to : ''; }
+  function personPanel(slug) {
+    var m = peopleModel(), p = m.people[slug];
+    var box = h('section', { class: 'panel people-panel' }, h('h2', { text: 'On the website' }));
+    if (!p) return box;
+    box.appendChild(h('p', {}, h('strong', { text: p.display }), p.primary ? ' · ' + p.primary : '', p.status_label ? ' · ' + p.status_label : ''));
+    var src = { national: ['National leadership', function () { go('data:leadership'); }], assembly: ['Assemblies', null], fellowship: ['Fellowships', null], person: ['Other positions, below', null] };
+    if (p.current.length) {
+      box.appendChild(h('h3', { text: 'Serving now' }));
+      box.appendChild(h('ul', { class: 'pp-now' }, p.current.map(function (c) {
+        var where = c.place && c.place.kind !== 'national' ? ', ' + c.place.short : '';
+        var s = src[c.source] || src.person, open = s[1];
+        if (c.source === 'assembly') open = function () { go('col:assemblies', { item: '_assemblies/' + c.place.slug + '.md' }); };
+        if (c.source === 'fellowship') open = function () { go('col:fellowships', { item: '_fellowships/' + c.place.slug + '.md' }); };
+        return h('li', {}, h('span', { text: c.title + where + (c.from ? ' (since ' + c.from + ')' : '') }), ' ',
+          open ? h('button', { type: 'button', class: 'linkish small', onclick: open, text: 'set in ' + s[0] }) : h('span', { class: 'muted small', text: 'set in ' + s[0] }));
+      })));
+    } else box.appendChild(h('p', { class: 'muted', text: 'No current position. Choose them on an assembly, a fellowship or National leadership, or add one below with "Still serving".' }));
+    box.appendChild(h('p', { class: 'muted small', text: p.assembly ? 'Worships at ' + p.assembly.name + (p.assembly.derived ? ' (the assembly they pastor)' : '') + '.' : 'No assembly set.' }));
+    m.warnings.filter(function (w) { return w.indexOf(p.display) >= 0; }).forEach(function (w) { box.appendChild(h('p', { class: 'warn', text: w })); });
+    return box;
+  }
+  function assemblyPeoplePanel(slug) {
+    var m = peopleModel(), a = m.assemblies[slug];
+    var box = h('fieldset', { class: 'group people-panel' }, h('legend', { text: 'People in this assembly' }),
+      h('p', { class: 'help', text: 'Everyone whose "Assembly they worship in" is this assembly, and past leaders from their "Other positions". Change these on each person\'s page in People.' }));
+    if (!a) { box.appendChild(h('p', { class: 'muted', text: 'Publish this new assembly first.' })); return box; }
+    if (a.pastors.length) { box.appendChild(h('h3', { text: a.pastor ? 'Other pastors' : 'Pastors' })); a.pastors.forEach(function (r) { box.appendChild(personLine(r.person, r.duties.map(function (d) { return d.title + (d.place && d.place.kind !== 'national' ? ', ' + d.place.short : ''); }).join(' · ') || (r.person.status === 'retired' ? 'Retired' : 'Pastor in this assembly'))); }); }
+    if (a.leaders.length) { box.appendChild(h('h3', { text: 'Leaders from this assembly' })); a.leaders.forEach(function (r) { box.appendChild(personLine(r.person, r.duties.map(function (d) { return d.title + (d.place && d.place.kind !== 'national' ? ', ' + d.place.short : ''); }).join(' · '))); }); }
+    if (a.past.length) { box.appendChild(h('h3', { text: 'Past leaders' })); a.past.forEach(function (r) { box.appendChild(personLine(r.person, r.title + (yrs(r) ? ' · ' + yrs(r) : ''))); }); }
+    if (!a.pastors.length && !a.leaders.length && !a.past.length) box.appendChild(h('p', { class: 'muted', text: 'No one yet.' }));
+    var here = {}; a.pastors.concat(a.leaders).forEach(function (r) { if (r.person.slug) here[r.person.slug] = 1; }); if (a.pastor && a.pastor.slug) here[a.pastor.slug] = 1;
+    var others = peopleList().filter(function (x) { return !here[x.slug] && x.f.status !== 'late'; });
+    if (others.length) box.appendChild(h('select', { class: 'small-select', onchange: function (e) {
+      var f = personFront(e.target.value); if (!f) return;
+      if (f.assembly && f.assembly !== slug && !confirm(personName(e.target.value) + ' worships at ' + placeName('assembly:' + f.assembly) + ' now. Move them here?')) { e.target.value = ''; return; }
+      f.assembly = slug; changed(); redraw();
+    } }, h('option', { value: '', text: '+ Someone who worships here…' }), others.map(function (x) { return h('option', { value: x.slug, text: PeopleCore.display({ name: x.name, title: x.f.honorific }) }); })));
+    return box;
+  }
+  function fellowshipPeoplePanel(slug) {
+    var m = peopleModel(), fl = m.fellowships[slug];
+    var box = h('fieldset', { class: 'group people-panel' }, h('legend', { text: 'Past leaders' }),
+      h('p', { class: 'help', text: 'From each person\'s "Other positions" in People. When you change a leader above, the console offers to add the one stepping down here.' }));
+    if (fl && fl.past.length) fl.past.forEach(function (r) { box.appendChild(personLine(r.person, r.title + (yrs(r) ? ' · ' + yrs(r) : ''))); });
+    else box.appendChild(h('p', { class: 'muted', text: 'None recorded yet.' }));
+    return box;
+  }
+  function peopleListTools(model) {
+    var wrap = h('div', { class: 'people-tools' });
+    var input = h('input', { type: 'search', class: 'people-search', placeholder: 'Search people by name, role or assembly', oninput: function () {
+      var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      [].forEach.call(document.querySelectorAll('.cards .card[data-search]'), function (c) { var t = c.getAttribute('data-search'); c.classList.toggle('hidden', !words.every(function (w) { return t.indexOf(w) >= 0; })); });
+    } });
+    wrap.appendChild(input);
+    if (model.warnings.length) wrap.appendChild(h('div', { class: 'panel warn-panel' }, h('strong', { text: 'Worth checking' }), h('ul', {}, model.warnings.map(function (w) { return h('li', { text: w }); }))));
+    return wrap;
+  }
+  // A deleted person leaves every place that chose them
+  function unlinkPerson(slug) {
+    Object.keys(work.col.assemblies).forEach(function (p) { var f = work.col.assemblies[p].front; if (f.pastor && f.pastor.person === slug) { delete f.pastor.person; delete f.pastor.since; } });
+    Object.keys(work.col.fellowships).forEach(function (p) { var f = work.col.fellowships[p].front; if (Array.isArray(f.leadership)) f.leadership = f.leadership.filter(function (e) { return !e || e.person !== slug; }); });
+    if (Array.isArray(work.data.leadership)) work.data.leadership = work.data.leadership.filter(function (e) { return !e || e.person !== slug; });
+  }
+
   // ── Calendar fields ────────────────────────────────────────
   var CalCore = window.GBMCalendar;
-  window.GBM_CONSOLE_STATE = function () { return work ? { groups: savedGroups(), locations: savedLocations() } : {}; };
+  window.GBM_CONSOLE_STATE = function () { return work ? { groups: savedGroups(), locations: savedLocations(), personName: personName, placeName: placeName, roleWords: roleWords } : {}; };
   function assemblyList() {
     return Object.keys(work.col.assemblies || {}).map(function (p) {
       var f = work.col.assemblies[p].front || {};
@@ -658,7 +882,7 @@
   function savedGroups() { return (calSettings().assembly_groups || []).filter(function (g) { return g && g.name; }).map(function (g) { return { id: g.id || CalCore.slugify(g.name), name: g.name, assemblies: g.assemblies || [] }; }); }
   function suggestions(f) {
     var seen = {}, out = [];
-    (f.suggest || []).concat(Object.keys(work.col.programmes || {}).map(function (p) { return work.col.programmes[p].front[f.k]; })).forEach(function (v) {
+    (f.suggest || []).concat(f.more ? f.more() : Object.keys(work.col.programmes || {}).map(function (p) { return work.col.programmes[p].front[f.k]; })).forEach(function (v) {
       if (v && typeof v === 'string' && !seen[v.toLowerCase()]) { seen[v.toLowerCase()] = 1; out.push(v); }
     });
     return out;

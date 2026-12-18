@@ -60,7 +60,8 @@ What the console edits:
 | Programmes | `_programmes/*.md` |
 | Assemblies | `_assemblies/*.md` |
 | Fellowships | `_fellowships/*.md` (a fellowship with `external_url` gets a button to its own site: Students → gbmsf.org) |
-| National leadership | `_data/leadership.json` |
+| National leadership | `_data/leadership.json` (each leader chosen from People) |
+| Pastors & leaders | `_people/*.md` (one page each at /people/…) |
 | Site settings | `_data/settings.json`: contact, social media, announcement bar, GBM family sites, Hymns box |
 | Photos | uploads go to `assets/img/uploads/` (big photos are shrunk to 1600 px first) |
 | Updates | installs `.gbm` update files; history in `site-version.json` (see UPDATES.md) |

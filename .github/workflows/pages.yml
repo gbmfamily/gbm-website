@@ -31,6 +31,10 @@ jobs:
           node-version: 20
       - name: Build the church calendar
         run: node tools/build-calendar.js || echo "::warning::The calendar could not be built; the rest of the site still publishes."
+      # People: connects each person with the assemblies, fellowships and
+      # national roles they hold now and held before (tools/build-people.js).
+      - name: Connect people and places
+        run: node tools/build-people.js || echo "::warning::People could not be connected; the rest of the site still publishes."
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./

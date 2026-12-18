@@ -1,28 +1,22 @@
 [
   {
-    "name": "Pastor Kayode Ajayi",
-    "title": "General Overseer",
-    "photo": "/assets/img/general-overseer.jpg",
-    "bio": "Provides overall leadership, spiritual direction, and governance oversight for Grace Bible Mission. Pastor Ajayi has shepherded the mission's growth from its founding in Osogbo to a family of assemblies reaching across Nigeria and beyond."
+    "person": "kayode-ajayi",
+    "title": "General Overseer"
   },
   {
-    "name": "Pastor Kayode Olarinre",
-    "title": "Deputy General Overseer",
-    "photo": ""
+    "person": "kayode-olarinre",
+    "title": "Deputy General Overseer"
   },
   {
-    "name": "Pastor Femi Odetunde",
-    "title": "Assistant General Overseer (Missions)",
-    "photo": ""
+    "person": "femi-odetunde",
+    "title": "Assistant General Overseer (Missions)"
   },
   {
-    "name": "Pastor Femi Olunlade",
-    "title": "Assistant General Overseer (Planning)",
-    "photo": ""
+    "person": "femi-olunlade",
+    "title": "Assistant General Overseer (Planning)"
   },
   {
-    "name": "Pastor Adebayo O. Obasa",
-    "title": "Assistant General Overseer (Admin) & General Secretary",
-    "photo": ""
+    "person": "adebayo-obasa",
+    "title": "Assistant General Overseer (Admin) & General Secretary"
   }
 ]

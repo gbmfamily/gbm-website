@@ -90,48 +90,63 @@ permalink: /about/
   </div>
 </section>
 
-<!-- Leadership -->
-<section class="section">
+<!-- Leadership: _data/leadership.json (console: National leadership); each leader links to their page -->
+{% assign pb = site.data.people_build %}
+<section class="section" id="leadership">
   <div class="container">
     <div class="section-header reveal">
       <span class="eyebrow">Servant Leaders</span>
       <h2>National Leadership</h2>
     </div>
-    <!-- General Overseer — featured card (first entry in _data/leadership.yml) -->
-    {% assign go = site.data.leadership[0] %}
-    <div class="leader-featured-card reveal">
+    {% if pb.ok %}
+    {% assign go = pb.national[0] %}
+    {% if go %}
+    {% if go.person.url %}<a class="leader-featured-card leader-card-link reveal" href="{{ go.person.url | relative_url }}">{% else %}<div class="leader-featured-card reveal">{% endif %}
       <div class="leader-featured-photo">
-        {% if go.photo and go.photo != "" %}
-        <img src="{{ go.photo | relative_url }}" alt="{{ go.name }}" loading="lazy" />
+        {% if go.person.photo and go.person.photo != "" %}
+        <img src="{{ go.person.photo | relative_url }}" alt="{{ go.person.display }}" loading="lazy" />
         {% else %}
-        <div class="leader-initials" style="height:100%;">{{ go.name | slice: 0 }}</div>
+        <div class="leader-initials" style="height:100%;">{{ go.person.initials }}</div>
         {% endif %}
       </div>
       <div class="leader-featured-body">
         <span class="leader-title">{{ go.title }}</span>
-        <h3>{{ go.name }}</h3>
-        {% if go.bio %}<p>{{ go.bio }}</p>{% endif %}
+        <h3>{{ go.person.display }}</h3>
+        {% if go.bio and go.bio != "" %}<p>{{ go.bio }}</p>{% endif %}
+        {% if go.person.url %}<span class="leader-more">View profile →</span>{% endif %}
       </div>
-    </div>
-
-    <!-- Remaining leadership -->
+    {% if go.person.url %}</a>{% else %}</div>{% endif %}
+    {% endif %}
     <div class="leadership-grid reveal" style="margin-top:32px;">
-      {% for leader in site.data.leadership offset:1 %}
-      <div class="leader-card">
+      {% for row in pb.national offset:1 %}{% assign r = row.person %}
+      {% if r.url %}<a class="leader-card leader-card-link" href="{{ r.url | relative_url }}">{% else %}<div class="leader-card">{% endif %}
         <div class="leader-photo-wrapper">
-          {% if leader.photo and leader.photo != "" %}
-          <img src="{{ leader.photo | relative_url }}" alt="{{ leader.name }}" loading="lazy" />
-          {% else %}
-          {% assign nm = leader.name | replace: "Pastor ", "" | replace: "Rev. ", "" | replace: "Rev ", "" | replace: "Dr. ", "" | replace: "Dr ", "" | replace: "Apostle ", "" | replace: "Deacon ", "" | replace: "Deaconess ", "" | split: " " %}
-          <div class="leader-initials">{{ nm.first | slice: 0 }}{% if nm.size > 1 %}{{ nm.last | slice: 0 }}{% endif %}</div>
-          {% endif %}
+          {% if r.photo and r.photo != "" %}<img src="{{ r.photo | relative_url }}" alt="{{ r.display }}" loading="lazy" />{% else %}<div class="leader-initials">{{ r.initials }}</div>{% endif %}
         </div>
         <div class="leader-card-body">
+          <span class="leader-title">{{ row.title }}</span>
+          <h4>{{ r.display }}</h4>
+          {% if r.url %}<span class="leader-more">View profile →</span>{% endif %}
+        </div>
+      {% if r.url %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    {% comment %} Before the people build ran: names as typed, or from the person's file {% endcomment %}
+    <div class="leadership-grid reveal">
+      {% for leader in site.data.leadership %}{% assign lp = site.people | where: "slug", leader.person | first %}
+      <div class="leader-card">
+        <div class="leader-photo-wrapper"><div class="leader-initials">{{ leader.name | default: lp.name | slice: 0 }}</div></div>
+        <div class="leader-card-body">
           <span class="leader-title">{{ leader.title }}</span>
-          <h4>{{ leader.name }}</h4>
+          <h4>{% if lp %}<a href="{{ lp.url | relative_url }}">{{ lp.honorific }} {{ lp.name }}</a>{% else %}{{ leader.name }}{% endif %}</h4>
         </div>
       </div>
       {% endfor %}
+    </div>
+    {% endif %}
+    <div class="text-center" style="margin-top:36px;">
+      <a href="{{ '/people/' | relative_url }}" class="btn btn-ghost">All pastors &amp; leaders →</a>
     </div>
   </div>
 </section>

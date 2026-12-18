@@ -25,7 +25,7 @@
 
     <ul class="nav-links" role="list">
       <li><a href="{{ '/' | relative_url }}" {% if page.url == '/' %}class="active" aria-current="page"{% endif %}>Home</a></li>
-      <li><a href="{{ '/about/' | relative_url }}" {% if page.url contains '/about' %}class="active" aria-current="page"{% endif %}>About</a></li>
+      <li><a href="{{ '/about/' | relative_url }}" {% if page.url contains '/about' or page.url contains '/people' %}class="active" aria-current="page"{% endif %}>About</a></li>
       <li><a href="{{ '/assemblies/' | relative_url }}" {% if page.url contains '/assemblies' %}class="active" aria-current="page"{% endif %}>Assemblies</a></li>
       <li><a href="{{ '/fellowships/' | relative_url }}" {% if page.url contains '/fellowships' %}class="active" aria-current="page"{% endif %}>Fellowships</a></li>
       <li><a href="{{ '/programmes/' | relative_url }}" {% if page.url contains '/programmes' %}class="active" aria-current="page"{% endif %}>Programmes</a></li>
@@ -50,6 +50,7 @@
       <li><a href="{{ '/fellowships/' | relative_url }}">Fellowships</a></li>
       <li><a href="{{ '/programmes/' | relative_url }}">Programmes</a></li>
       <li><a href="{{ '/calendar/' | relative_url }}">Calendar</a></li>
+      <li><a href="{{ '/people/' | relative_url }}">Pastors &amp; Leaders</a></li>
       {% for fam in settings.family_sites %}{% if fam.show_in_nav %}
       <li><a href="{{ fam.url }}" target="_blank" rel="noopener">{{ fam.nav_label | default: fam.name }} ↗</a></li>
       {% endif %}{% endfor %}

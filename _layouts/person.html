@@ -1,0 +1,114 @@
+---
+layout: default
+---
+{%- comment -%}
+  PERSON PAGE: generated from _people/<slug>.md.
+  Where they serve now, past positions and the timeline come from
+  _data/people_build.json (tools/build-people.js), which connects
+  people with assemblies, fellowships and national leadership.
+{%- endcomment -%}
+{% assign pb = site.data.people_build %}
+{% assign p = pb.people[page.slug] %}
+{% if p == nil %}
+  {% comment %} Build data missing: show what the person's own file says {% endcomment %}
+  {% assign nm = page.name | split: " " %}
+  {% capture ini %}{{ nm.first | slice: 0 }}{% if nm.size > 1 %}{{ nm.last | slice: 0 }}{% endif %}{% endcapture %}
+  {% capture disp %}{% if page.honorific and page.honorific != "" %}{{ page.honorific }} {% endif %}{{ page.name }}{% endcapture %}
+  {% assign p = page %}
+  {% assign p_display = disp | strip %}
+  {% assign p_initials = ini | upcase %}
+{% else %}
+  {% assign p_display = p.display %}
+  {% assign p_initials = p.initials %}
+{% endif %}
+
+<section class="person-hero{% if p.status == 'late' %} is-late{% elsif p.status == 'retired' %} is-retired{% endif %}">
+  <div class="container">
+    <a href="{{ '/people/' | relative_url }}" class="back-link">← Pastors &amp; leaders</a>
+    <div class="person-hero-grid">
+      <div class="person-photo">
+        {% if p.photo and p.photo != "" %}<img src="{{ p.photo | relative_url }}" alt="{{ p_display }}" />{% else %}<span>{{ p_initials }}</span>{% endif %}
+      </div>
+      <div class="person-hero-text">
+        <div class="person-eyebrows">
+          {% if p.pastor %}<span class="eyebrow">Pastor</span>{% elsif p.current and p.current.size > 0 %}<span class="eyebrow">Leader</span>{% endif %}
+          {% if p.status_label and p.status_label != "" %}<span class="person-status">{{ p.status_label }}</span>{% endif %}
+        </div>
+        <h1>{{ p_display }}</h1>
+        {% if p.life and p.life != "" %}<p class="person-life">{{ p.life }}</p>{% endif %}
+        {% if p.primary and p.primary != "" %}<p class="person-primary">{{ p.primary }}</p>{% endif %}
+        <div class="person-facts">
+          {% if p.assembly %}
+          <a class="person-fact" href="{{ p.assembly.url | relative_url }}"><span aria-hidden="true">⛪</span> {% if p.status == 'late' %}Was part of{% else %}Worships at{% endif %} {{ p.assembly.name }}</a>
+          {% endif %}
+          {% if p.ordained %}<span class="person-fact"><span aria-hidden="true">✦</span> Ordained {{ p.ordained }}</span>{% endif %}
+          {% if p.retired and p.status != 'late' %}<span class="person-fact"><span aria-hidden="true">◷</span> Retired {{ p.retired }}</span>{% endif %}
+        </div>
+        {% if p.links.size > 0 or p.phone != "" and p.phone or p.email != "" and p.email %}
+        <div class="person-links">
+          {% for l in p.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }} ↗</a>{% endfor %}
+          {% if p.status != 'late' %}
+          {% if p.phone and p.phone != "" %}<a href="tel:{{ p.phone | remove: ' ' }}">📞 {{ p.phone }}</a>{% endif %}
+          {% if p.email and p.email != "" %}<a href="mailto:{{ p.email }}">✉️ {{ p.email }}</a>{% endif %}
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="person-body container">
+
+  {% if p.current and p.current.size > 0 %}
+  <section class="person-section">
+    <h2>Serving now</h2>
+    <div class="person-now">
+      {% for c in p.current %}
+      {% if c.place and c.place.url %}<a class="now-card now-{{ c.place.kind }}" href="{{ c.place.url | relative_url }}">{% else %}<div class="now-card now-{{ c.place.kind | default: 'text' }}">{% endif %}
+        <span class="now-kind">{% case c.place.kind %}{% when 'national' %}National{% when 'assembly' %}Assembly{% when 'fellowship' %}Fellowship{% else %}Also serving{% endcase %}</span>
+        <strong>{{ c.title }}</strong>
+        {% if c.place and c.place.kind != 'national' %}<span class="now-place">{{ c.place.name }}</span>{% endif %}
+        {% if c.from %}<span class="now-since">Since {{ c.from }}</span>{% endif %}
+      {% if c.place and c.place.url %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% assign body = content | strip %}
+  {% if body != "" or p.summary and p.summary != "" %}
+  <section class="person-section">
+    <h2>Profile</h2>
+    <div class="person-profile">
+      {% if body != "" %}{{ content }}{% else %}<p>{{ p.summary }}</p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if p.timeline and p.timeline.size > 0 %}
+  <section class="person-section">
+    <h2>{% if p.pastor %}Ministry timeline{% else %}Timeline{% endif %}</h2>
+    <ol class="timeline">
+      {% for t in p.timeline %}
+      <li class="tl-item tl-{{ t.kind }}">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-body">
+          {% if t.when != "" %}<span class="tl-when">{{ t.when }}</span>{% endif %}
+          <strong class="tl-title">{{ t.title }}</strong>
+          {% if t.place and t.place.kind != 'national' %}
+            {% if t.place.url %}<a class="tl-place" href="{{ t.place.url | relative_url }}">{{ t.place.name }}</a>{% else %}<span class="tl-place">{{ t.place.name }}</span>{% endif %}
+          {% elsif t.place.kind == 'national' %}<span class="tl-place">National</span>{% endif %}
+          {% if t.note and t.note != "" %}<p class="tl-note">{{ t.note }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  <div class="person-foot">
+    <a href="{{ '/people/' | relative_url }}" class="btn btn-ghost">All pastors &amp; leaders</a>
+    {% if p.assembly %}<a href="{{ p.assembly.url | relative_url }}" class="btn btn-ghost">{{ p.assembly.short }}</a>{% endif %}
+  </div>
+</div>

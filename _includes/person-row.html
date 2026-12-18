@@ -1,0 +1,17 @@
+{%- comment -%} One person in a list: photo, name (linked to their page) and what they do.
+Usage: {% include person-row.html person=ref role="Assembly Pastor" duties=list since=2019 phone="…" %} {%- endcomment -%}
+{%- assign r = include.person -%}
+<div class="pp-item{% if include.featured %} featured{% endif %}">
+{%- if r.url -%}<a class="pp-row" href="{{ r.url | relative_url }}">{%- else -%}<div class="pp-row">{%- endif -%}
+  {% include person-avatar.html person=r %}
+  <span class="pp-row-body">
+    {% if include.role and include.role != "" %}<span class="pp-row-role">{{ include.role }}{% if include.since %} · since {{ include.since }}{% endif %}</span>{% endif %}
+    <strong class="pp-row-name">{{ r.display }}</strong>
+    {% if include.duties and include.duties.size > 0 %}<span class="pp-row-duties">{% for d in include.duties %}{{ d.title }}{% if d.place and d.place.kind != "national" %}, {{ d.place.short }}{% endif %}{% unless forloop.last %} · {% endunless %}{% endfor %}</span>{% endif %}
+    {% if include.note and include.note != "" %}<span class="pp-row-duties">{{ include.note }}</span>{% endif %}
+    {% if r.status == 'retired' %}<span class="pp-badge">Retired</span>{% endif %}
+  </span>
+  {% if r.url %}<span class="pp-row-go" aria-hidden="true">→</span>{% endif %}
+{%- if r.url -%}</a>{%- else -%}</div>{%- endif -%}
+{% if include.phone and include.phone != "" %}<a class="pp-row-phone" href="tel:{{ include.phone | remove: ' ' }}">📞 {{ include.phone }}</a>{% endif %}
+</div>

@@ -36,7 +36,15 @@ permalink: /assemblies/
             {% endfor %}
           </div>
         </div>
-        {% if assembly.pastor and assembly.pastor.name != "To Be Updated" %}
+        {% assign ab = site.data.people_build.assemblies[assembly.slug] %}
+        {% if site.data.people_build.ok %}
+        {% if ab.pastor %}
+        <div class="detail-row">
+          <span class="icon">👤</span>
+          <span>{% if ab.pastor.url %}<a href="{{ ab.pastor.url | relative_url }}">{{ ab.pastor.display }}</a>{% else %}{{ ab.pastor.display }}{% endif %}</span>
+        </div>
+        {% endif %}
+        {% elsif assembly.pastor.name and assembly.pastor.name != "To Be Updated" %}
         <div class="detail-row">
           <span class="icon">👤</span>
           <span>{{ assembly.pastor.name }}</span>

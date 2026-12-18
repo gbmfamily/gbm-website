@@ -85,28 +85,54 @@ layout: default
   </div>
   {% endif %}
 
-  <!-- ── Leadership ─────────────────────────────── -->
-  {% if page.leadership %}
+  <!-- ── Leadership (leaders are people: see _people/ and tools/build-people.js) ── -->
+  {% assign pb = site.data.people_build %}
+  {% assign fb = pb.fellowships[page.slug] %}
+  {% if pb.ok and fb %}
+  {% if fb.leaders.size > 0 or fb.past.size > 0 %}
+  <div class="fellowship-leadership">
+    {% if fb.leaders.size > 0 %}
+    <h2>Leadership</h2>
+    <div class="leaders-grid">
+      {% for row in fb.leaders %}{% assign r = row.person %}
+      {% if r.url %}<a class="leader-card leader-card-link" href="{{ r.url | relative_url }}">{% else %}<div class="leader-card">{% endif %}
+        <div class="leader-photo-wrapper">
+          {% if r.photo and r.photo != "" %}<img src="{{ r.photo | relative_url }}" alt="{{ r.display }}" loading="lazy" />{% else %}<div class="leader-initials">{{ r.initials }}</div>{% endif %}
+        </div>
+        <div class="leader-card-body">
+          <span class="leader-title">{{ row.role }}</span>
+          <h4>{{ r.display }}</h4>
+          {% if row.since %}<span class="leader-since">Since {{ row.since }}</span>{% endif %}
+          {% if r.url %}<span class="leader-more">View profile →</span>{% endif %}
+        </div>
+      {% if r.url %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </div>
+    {% assign phones = fb.leaders | where_exp: "x", "x.phone != ''" %}
+    {% if phones.size > 0 %}
+    <p class="leader-phones">{% for row in phones %}<a href="tel:{{ row.phone | remove: ' ' }}">📞 {{ row.person.display }}: {{ row.phone }}</a>{% endfor %}</p>
+    {% endif %}
+    {% endif %}
+    {% if fb.past.size > 0 %}
+    <details class="people-past">
+      <summary>Past leaders <span>{{ fb.past.size }}</span></summary>
+      <div class="pp-list">
+        {% for row in fb.past %}{% capture yrs %}{% if row.from %}{{ row.from }}{% if row.to and row.to != row.from %} – {{ row.to }}{% endif %}{% elsif row.to %}until {{ row.to }}{% endif %}{% endcapture %}{% capture note %}{{ row.title }}{% if yrs != "" %} · {{ yrs }}{% endif %}{% endcapture %}{% include person-row.html person=row.person note=note %}{% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% elsif page.leadership %}
   <div class="fellowship-leadership">
     <h2>Leadership</h2>
     <div class="leaders-grid">
-      {% for leader in page.leadership %}
+      {% for leader in page.leadership %}{% assign lp = site.people | where: "slug", leader.person | first %}
       <div class="leader-card">
-        {% if leader.photo and leader.photo != "" %}
-        <div class="leader-photo-wrapper">
-          <img src="{{ leader.photo | relative_url }}" alt="{{ leader.name }}" loading="lazy" />
-        </div>
-        {% else %}
-        <div class="leader-photo-wrapper">
-          <div class="leader-initials">{{ leader.name | slice: 0 }}</div>
-        </div>
-        {% endif %}
+        <div class="leader-photo-wrapper"><div class="leader-initials">{{ leader.name | default: lp.name | slice: 0 }}</div></div>
         <div class="leader-card-body">
           <span class="leader-title">{{ leader.role }}</span>
-          <h4>{{ leader.name }}</h4>
-          {% if leader.phone %}
-          <a href="tel:{{ leader.phone }}" class="leader-contact" style="font-size:0.82rem;color:var(--text-light);">{{ leader.phone }}</a>
-          {% endif %}
+          <h4>{% if lp %}<a href="{{ lp.url | relative_url }}">{{ lp.honorific }} {{ lp.name }}</a>{% else %}{{ leader.name }}{% endif %}</h4>
         </div>
       </div>
       {% endfor %}

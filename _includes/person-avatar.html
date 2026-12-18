@@ -1,0 +1,4 @@
+{%- comment -%} A round photo, or initials when there is no photo.
+Usage: {% include person-avatar.html person=ref class="pp-avatar-lg" %} (ref from _data/people_build.json) {%- endcomment -%}
+{%- assign r = include.person -%}
+<span class="pp-avatar {{ include.class }}{% if r.status == 'late' %} is-late{% endif %}" aria-hidden="true">{% if r.photo and r.photo != "" %}<img src="{{ r.photo | relative_url }}" alt="" loading="lazy" />{% else %}<span>{{ r.initials | default: "?" }}</span>{% endif %}</span>

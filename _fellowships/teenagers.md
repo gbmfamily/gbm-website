@@ -4,10 +4,8 @@ tagline: Raising the next generation in faith, purpose and the Word of God.
 schedule: Every 4th Sunday of the month
 time: "3:30 PM"
 leadership:
-  - name: Pst. Adeniyi
+  - person: adeniyi
     role: Coordinator
-    phone: "08103780458"
-    photo:
 banner: /assets/img/students-teens.jpg
 # Social media for this fellowship (optional)
 # social:

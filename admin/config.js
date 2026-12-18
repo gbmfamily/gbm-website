@@ -13,5 +13,5 @@ window.GBM_CONSOLE_CONFIG = {
   updateExtension: '.gbm',
   // Files the console edits. An update never replaces an existing one
   // of these unless the owner ticks it. Keep in step with tools/make-update.js.
-  contentPaths: [/^_data\/(home|about|settings|leadership|weekly_schedule|calendar)\.json$/, /^_(assemblies|fellowships|programmes|posts)\//, /^assets\/img\/uploads\//]
+  contentPaths: [/^_data\/(home|about|settings|leadership|weekly_schedule|calendar)\.json$/, /^_(assemblies|fellowships|programmes|posts|people)\//, /^assets\/img\/uploads\//]
 };

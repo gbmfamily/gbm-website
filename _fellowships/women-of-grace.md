@@ -5,10 +5,8 @@ schedule: Wednesdays — alternates with Prayer Meeting
 time: "5:00 PM"
 note: Check weekly announcements to confirm which Wednesday is Women of Grace.
 leadership:
-  - name: Dcns. Durodola
+  - person: durodola
     role: Coordinator
-    phone:
-    photo:
 # banner: /assets/img/your-image.jpg
 ---
 

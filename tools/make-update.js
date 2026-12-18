@@ -38,7 +38,7 @@ if (!full && (!since || since === true)) { console.error('Give --full or --since
 const withContent = !!opt('with-content', false);
 
 // What the console edits. Keep in step with admin/config.js (contentPaths).
-const CONTENT = [/^_data\/(home|about|settings|leadership|weekly_schedule|calendar)\.json$/, /^_(assemblies|fellowships|programmes|posts)\//, /^assets\/img\/uploads\//, /^site-version\.json$/];
+const CONTENT = [/^_data\/(home|about|settings|leadership|weekly_schedule|calendar)\.json$/, /^_(assemblies|fellowships|programmes|posts|people)\//, /^assets\/img\/uploads\//, /^site-version\.json$/];
 const isContent = (p) => CONTENT.some((r) => r.test(p));
 const skip = (p) => /^(_site|dist|\.jekyll-cache|\.git)\//.test(p) || p === 'site-version.json' || (!full && !withContent && isContent(p));
 

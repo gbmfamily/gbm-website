@@ -11,3 +11,5 @@ dist/
 # Calendar build output (tools/build-calendar.js runs before Jekyll)
 /calendar/
 _data/calendar_build.json
+# People build output (tools/build-people.js runs before Jekyll)
+_data/people_build.json

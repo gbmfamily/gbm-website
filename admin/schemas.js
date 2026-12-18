@@ -12,6 +12,11 @@
     { k: 'youtube', t: 'url', l: 'YouTube' },
     { k: 'whatsapp', t: 'url', l: 'WhatsApp link' }
   ]};
+  // People (release 1.3.0): who leads a place now is chosen on the place, from People
+  var PC = window.GBMPeople || { TITLES: [], STATUSES: [['active', 'Active']] };
+  function console_() { return (window.GBM_CONSOLE_STATE && window.GBM_CONSOLE_STATE()) || {}; }
+  function roleWords() { return (console_().roleWords || []); }
+  function legacyName(o) { return !o.person && o.name && !PC.isPlaceholder(o.name); }
   var mapField = { k: 'map_embed', t: 'html', l: 'Google Map', h: 'In Google Maps: Share → Embed a map → Copy HTML, then paste the whole <iframe …> code here.' };
 
   window.GBM_SCHEMAS = {
@@ -52,9 +57,15 @@
         { k: 'day', t: 'text', l: 'Day' },
         { k: 'programmes', t: 'repeat', l: 'Programmes', item: 'Programme', fields: [ { k: 'name', t: 'text', l: 'Name' }, { k: 'time', t: 'text', l: 'Time', h: 'e.g. 5:00 PM, or Check announcements' } ]}
       ]},
-      leadership: { file: '_data/leadership.json', title: 'National leadership', icon: '👥', intro: 'The first person is shown as the large featured card (the General Overseer).', root: 'repeat', item: 'Leader', fields: [
-        { k: 'name', t: 'text', l: 'Name' }, { k: 'title', t: 'text', l: 'Title' }, { k: 'photo', t: 'image', l: 'Photo' },
-        { k: 'bio', t: 'textarea', l: 'Short bio', h: 'Only shown for the first person.' }
+      leadership: { file: '_data/leadership.json', title: 'National leadership', icon: '👥', intro: 'The leaders on the About page, in this order. The first person is shown as the large featured card (the General Overseer). Choose each leader from People: their photo, name and profile come from there, and the About page links to their page.', root: 'repeat', item: 'Leader',
+        itemTitle: function (it, i) { var c = console_(); var n = it && it.person && c.personName ? c.personName(it.person) : (it && it.name) || ''; return (n || 'Leader ' + (i + 1)) + (it && it.title ? ' · ' + it.title : ''); },
+        fields: [
+        { k: 'person', t: 'person', l: 'Person', handover: 'national' },
+        { k: 'name', t: 'text', l: 'Name as typed (older list)', h: 'Choose the person above instead, so the About page links to their page.', show: legacyName },
+        { k: 'title', t: 'suggest', l: 'Title', suggest: ['General Overseer', 'Deputy General Overseer', 'Assistant General Overseer', 'General Secretary'] },
+        { k: 'since', t: 'year', l: 'In this position since (year)', h: 'Optional. Shown on their page and in their timeline.' },
+        { k: 'photo', t: 'image', l: 'Photo (older list)', h: 'Photos now belong to the person in People.', show: function (o) { return !o.person && !!o.photo; } },
+        { k: 'bio', t: 'textarea', l: 'Words on the About page', h: 'Only shown for the first person. Leave empty to use the short profile from People.' }
       ]},
       calendar: { file: '_data/calendar.json', title: 'Calendar settings', icon: '📅', intro: 'The words at the top of the calendar page, places used often, and groups of assemblies that meet together. Programmes pick from these lists.', fields: [
         { k: 'intro', t: 'textarea', l: 'Words at the top of the calendar page' },
@@ -106,15 +117,19 @@
           { k: 'address', t: 'textarea', l: 'Address' },
           { k: 'service_times', t: 'list', l: 'Service times', item: 'Service', h: 'e.g. Sunday Service — 10:00 AM' },
           { k: 'phone', t: 'text', l: 'Assembly phone' },
-          { k: 'pastor', t: 'group', l: 'Assembly pastor', h: 'Leave the name as "To Be Updated" to hide this section.', fields: [
-            { k: 'name', t: 'text', l: 'Name' }, { k: 'phone', t: 'text', l: 'Phone' }, { k: 'photo', t: 'image', l: 'Photo' } ]},
+          { k: 'pastor', t: 'group', l: 'Assembly pastor', h: 'Choose the pastor from People. Their photo, phone and profile come from there, and the assembly page links to their page. Other pastors and leaders who worship here are listed under "People in this assembly" below.', fields: [
+            { k: 'person', t: 'person', l: 'Assembly pastor', handover: 'assembly', none: 'Not set (the section is hidden)' },
+            { k: 'since', t: 'year', l: 'Pastor here since (year)', h: 'Optional. Shown on the assembly page and in the pastor\'s timeline.', show: function (o) { return !!o.person; } },
+            { k: 'name', t: 'text', l: 'Name as typed (older page)', h: 'Choose the person above instead.', show: legacyName },
+            { k: 'phone', t: 'text', l: 'Phone (older page)', show: function (o) { return legacyName(o) && !!o.phone; } },
+            { k: 'photo', t: 'image', l: 'Photo (older page)', show: function (o) { return legacyName(o) && !!o.photo; } } ]},
           { k: 'banner', t: 'image', l: 'Banner photo', h: 'Wide photo, about 1400 × 500.' },
           mapField,
           { k: 'events', t: 'repeat', l: 'Upcoming events', item: 'Event', fields: [
             { k: 'name', t: 'text', l: 'Name' }, { k: 'date', t: 'text', l: 'Date' }, { k: 'time', t: 'text', l: 'Time' }, { k: 'description', t: 'textarea', l: 'Description' } ]},
           social
         ],
-        blank: function (name) { return { name: name, address: '', service_times: ['Sunday School — 9:00 AM', 'Sunday Service — 10:00 AM'], pastor: { name: 'To Be Updated' } }; }
+        blank: function (name) { return { name: name, address: '', service_times: ['Sunday School — 9:00 AM', 'Sunday Service — 10:00 AM'], pastor: {} }; }
       },
       fellowships: { dir: '_fellowships', title: 'Fellowships', icon: '🤝', item: 'fellowship', nameKey: 'name', url: '/fellowships/{slug}/',
         intro: 'One page per fellowship. A fellowship with its own website (like GBMSF) gets a button to it.',
@@ -127,11 +142,54 @@
           { k: 'external_url', t: 'url', l: 'Own website (optional)', h: 'e.g. https://gbmsf.org. Adds a button and a panel linking to it.' },
           { k: 'external_label', t: 'text', l: 'Website button text', h: 'e.g. Visit gbmsf.org' },
           { k: 'banner', t: 'image', l: 'Banner photo' },
-          { k: 'leadership', t: 'repeat', l: 'Leadership', item: 'Leader', fields: [
-            { k: 'name', t: 'text', l: 'Name' }, { k: 'role', t: 'text', l: 'Role' }, { k: 'phone', t: 'text', l: 'Phone' }, { k: 'photo', t: 'image', l: 'Photo' } ]},
+          { k: 'leadership', t: 'repeat', l: 'Leadership', item: 'Leader', h: 'Choose each leader from People, then their role. Someone who steps down moves to "Past leaders" when you change the person.',
+            title: function (it, i) { var c = console_(); var n = it && it.person && c.personName ? c.personName(it.person) : (it && it.name) || ''; return (it && it.role ? it.role + ': ' : '') + (n || 'Leader ' + (i + 1)); },
+            fields: [
+            { k: 'person', t: 'person', l: 'Person', handover: 'fellowship' },
+            { k: 'name', t: 'text', l: 'Name as typed (older page)', h: 'Choose the person above instead.', show: legacyName },
+            { k: 'role', t: 'suggest', l: 'Role', suggest: ['President', 'Vice President', 'Coordinator', 'Assistant Coordinator', 'Chairman', 'Secretary', 'General Secretary', 'Assistant Secretary', 'Treasurer', 'Financial Secretary', 'Publicity Secretary', 'Welfare Officer', 'Prayer Secretary', 'Patron'] },
+            { k: 'since', t: 'year', l: 'Since (year)' },
+            { k: 'phone', t: 'text', l: 'Phone for this fellowship (optional)', h: 'Leave empty to use the phone number in their People page.' },
+            { k: 'photo', t: 'image', l: 'Photo (older page)', show: function (o) { return !o.person && !!o.photo; } } ]},
           social
         ],
         blank: function (name) { return { name: name, tagline: '', schedule: 'Check weekly announcements for meeting dates' }; }
+      },
+      people: { dir: '_people', title: 'People', icon: '🙋', item: 'person', nameKey: 'name', url: '/people/{slug}/',
+        intro: 'Pastors, leaders and officers, each with their own page: photo, profile, where they worship, where they serve now and a timeline. Who leads an assembly, a fellowship or the church nationally is chosen on that page (Assemblies, Fellowships, National leadership) and shows here by itself. Other duties and everything in the past are added here.',
+        bodyLabel: 'Full profile (optional)', fields: [
+          { k: 'honorific', t: 'suggest', l: 'Title', h: 'Shown before the name, e.g. Pastor, Deacon, Deaconess, Bro., Sis. Leave empty for none.', suggest: PC.TITLES },
+          { k: 'name', t: 'text', l: 'Name', req: true, h: 'Without the title, e.g. Kayode Olarinre.' },
+          { k: 'pastor', t: 'bool', l: 'This person is a pastor' },
+          { k: 'status', t: 'select', l: 'Status', dflt: 'active', rerender: true, options: PC.STATUSES, h: 'Retired: retired from active duty, still worshipping with us. Late: they are shown "of blessed memory" and leave every current position on the website.' },
+          { k: 'retired', t: 'year', l: 'Year retired (optional)', show: function (o) { return o.status === 'retired'; } },
+          { k: 'born', t: 'year', l: 'Year born (optional)', show: function (o) { return o.status === 'late'; } },
+          { k: 'died', t: 'year', l: 'Year they went to be with the Lord (optional)', show: function (o) { return o.status === 'late'; } },
+          { k: 'photo', t: 'image', l: 'Photo', h: 'A clear head-and-shoulders photo works best.' },
+          { k: 'summary', t: 'textarea', l: 'Short profile', h: 'Two or three sentences. Shown on their page (when there is no full profile below) and, for the General Overseer, on the About page.' },
+          { k: 'assembly', t: 'assembly', l: 'Assembly they worship in now', h: 'Shown on their page, and they are listed on that assembly\'s page. Leave empty for an assembly pastor who worships where they pastor.' },
+          { k: 'ordained', t: 'year', l: 'Year ordained', h: 'Shown in their timeline. Leave empty if not known.', show: function (o) { return !!o.pastor || !!o.ordained; } },
+          { k: 'roles', t: 'repeat', l: 'Other positions, now and in the past', item: 'Position',
+            h: 'Past positions (e.g. Assembly Pastor at Ilesa, 1995–2008) and current duties that are not chosen on an assembly, fellowship or National leadership page (e.g. National Youth Coordinator). They make the timeline, and past ones show as "Past leaders" on that assembly or fellowship.',
+            title: function (it, i) { var c = console_(); return (it && it.title ? it.title : 'Position ' + (i + 1)) + (it && it.at && c.placeName ? ', ' + c.placeName(it.at) : '') + (it && it.current ? ' (now)' : it && (it.from || it.to) ? ' · ' + (it.from || '?') + '–' + (it.to || '?') : ''); },
+            fields: [
+              { k: 'title', t: 'suggest', l: 'Position', suggest: ['Assembly Pastor', 'Associate Pastor', 'Assistant Pastor', 'Youth Pastor', 'President', 'Vice President', 'Coordinator', 'Chairman', 'Secretary', 'Treasurer', 'Choir Master', 'Deacon', 'Deaconess', 'Sunday School Teacher'], more: roleWords },
+              { k: 'at', t: 'place', l: 'Where' },
+              { k: 'current', t: 'bool', l: 'Still serving in this position', rerender: true },
+              { k: 'from', t: 'year', l: 'From (year)' },
+              { k: 'to', t: 'year', l: 'To (year)', show: function (o) { return !o.current; } },
+              { k: 'note', t: 'text', l: 'Note (optional)' }
+            ] },
+          { k: 'milestones', t: 'repeat', l: 'Other moments in their timeline', item: 'Moment', h: 'e.g. Gave their life to Christ, Ordained a deacon, Joined the choir. Ordination as a pastor, retirement and passing come from the fields above.',
+            title: function (it, i) { return it && it.text ? (it.year ? it.year + ': ' : '') + it.text : 'Moment ' + (i + 1); },
+            fields: [ { k: 'year', t: 'year', l: 'Year' }, { k: 'text', t: 'text', l: 'What happened' } ] },
+          { k: 'phone', t: 'text', l: 'Phone', h: 'Shown on their page and next to their name on assembly and fellowship pages. Leave empty to keep it private.' },
+          { k: 'email', t: 'text', l: 'Email', h: 'Shown on their page. Leave empty to keep it private.' },
+          { k: 'links', t: 'repeat', l: 'Links to their other profiles', item: 'Link', h: 'Facebook, YouTube, LinkedIn, a website… Shown on their page.',
+            title: function (it, i) { return it && (it.label || it.url) || 'Link ' + (i + 1); },
+            fields: [ { k: 'url', t: 'url', l: 'Address' }, { k: 'label', t: 'text', l: 'Label (optional)', h: 'Facebook, YouTube, LinkedIn and others are named by themselves.' } ] }
+        ],
+        blank: function (name) { return { name: name, status: 'active' }; }
       },
       programmes: { dir: '_programmes', title: 'Programmes', icon: '🎉', item: 'programme', nameKey: 'title', url: '/programmes/{slug}/',
         intro: 'Special programmes and conferences. Featured and major programmes leave the home page by themselves once they have passed. Each one appears on the church calendar and in the calendars people subscribe to. Newest first.',

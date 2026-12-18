@@ -51,6 +51,39 @@ layout: default
       <div class="assembly-description">{{ content }}</div>
       {% endif %}
 
+      {% assign pb = site.data.people_build %}
+      {% assign ab = pb.assemblies[page.slug] %}
+      {% if pb.ok and ab %}
+      {% if ab.pastor or ab.pastors.size > 0 or ab.leaders.size > 0 or ab.past.size > 0 %}
+      <div class="assembly-leadership people-block">
+        <h2>Pastors &amp; Leaders</h2>
+        {% if ab.pastor %}
+        {% include person-row.html person=ab.pastor role="Assembly Pastor" since=ab.pastor_since duties=ab.pastor_duties phone=ab.pastor.phone featured=true %}
+        {% endif %}
+        {% if ab.pastors.size > 0 %}
+        <h3 class="people-sub">{% if ab.pastor %}Other pastors in this assembly{% else %}Pastors in this assembly{% endif %}</h3>
+        <div class="pp-list">
+          {% for row in ab.pastors %}{% include person-row.html person=row.person duties=row.duties %}{% endfor %}
+        </div>
+        {% endif %}
+        {% if ab.leaders.size > 0 %}
+        <h3 class="people-sub">Leaders from this assembly</h3>
+        <div class="pp-list">
+          {% for row in ab.leaders %}{% include person-row.html person=row.person duties=row.duties %}{% endfor %}
+        </div>
+        {% endif %}
+        {% if ab.past.size > 0 %}
+        <details class="people-past"{% if ab.past.size < 5 %} open{% endif %}>
+          <summary>Past leaders <span>{{ ab.past.size }}</span></summary>
+          <div class="pp-list">
+            {% for row in ab.past %}{% capture yrs %}{% if row.from %}{{ row.from }}{% if row.to and row.to != row.from %} – {{ row.to }}{% endif %}{% elsif row.to %}until {{ row.to }}{% endif %}{% endcapture %}{% capture note %}{{ row.title }}{% if yrs != "" %} · {{ yrs }}{% endif %}{% endcapture %}{% include person-row.html person=row.person note=note %}{% endfor %}
+          </div>
+        </details>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% else %}
+      {% comment %} Before the people build ran: the typed pastor, as before {% endcomment %}
       {% assign pname = page.pastor.name %}
       {% unless pname == "To Be Updated" or pname == "" or pname == nil %}
       <div class="assembly-leadership">
@@ -69,6 +102,7 @@ layout: default
         </div>
       </div>
       {% endunless %}
+      {% endif %}
 
       <div class="assembly-calendar">
         <div class="assembly-calendar-head">

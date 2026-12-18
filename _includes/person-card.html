@@ -1,0 +1,18 @@
+{%- comment -%} The portrait card used wherever a person appears (directory, About, fellowships, assemblies).
+Usage: {% include person-card.html person=ref role="Coordinator" meta="Oke-Oniti Assembly" wide=true %}
+person: a ref from _data/people_build.json (display, url, photo, initials, status). {%- endcomment -%}
+{%- assign r = include.person -%}
+{%- capture tag -%}{% if r.url %}a href="{{ r.url | relative_url }}"{% else %}div{% endif %}{%- endcapture -%}
+<{{ tag }} class="pcard{% if include.wide %} pcard-wide{% endif %}{% if r.status == 'late' %} is-late{% endif %}"{% if include.search %} data-search="{{ include.search | escape }}"{% endif %}>
+  <span class="pcard-photo">
+    {%- if r.photo and r.photo != "" -%}<img src="{{ r.photo | relative_url }}" alt="{{ r.display | escape }}" loading="lazy" />
+    {%- else -%}<span class="pcard-mono" aria-hidden="true"><span>{{ r.initials | default: "?" }}</span></span>{%- endif -%}
+  </span>
+  <span class="pcard-body">
+    {% if include.role and include.role != "" %}<span class="pcard-role">{{ include.role }}</span>{% endif %}
+    <strong class="pcard-name">{{ r.display }}</strong>
+    {% if include.meta and include.meta != "" %}<span class="pcard-meta">{{ include.meta }}</span>{% endif %}
+    {% if r.status == 'late' %}<span class="pcard-status">Of blessed memory</span>{% elsif r.status == 'retired' %}<span class="pcard-status">Retired</span>{% endif %}
+    {% if include.wide and r.url %}<span class="pcard-go">View profile <span aria-hidden="true">→</span></span>{% endif %}
+  </span>
+</{% if r.url %}a{% else %}div{% endif %}>

@@ -29,17 +29,9 @@ permalink: /people/
         <h2>{{ g.title }}</h2>
         <p>{{ g.intro }}</p>
       </div>
-      <div class="people-grid">
-        {% for s in g.people %}{% assign p = pb.people[s] %}
-        <a class="person-card{% if p.status == 'late' %} is-late{% endif %}" href="{{ p.url | relative_url }}" data-search="{{ p.search | escape }}">
-          {% include person-avatar.html person=p class="pp-avatar-lg" %}
-          <span class="person-card-body">
-            <strong>{{ p.display }}</strong>
-            {% if p.primary != "" %}<span class="person-card-role">{{ p.primary }}</span>{% endif %}
-            {% if p.life != "" %}<span class="person-card-meta">{{ p.life }}</span>
-            {% elsif p.assembly %}<span class="person-card-meta">⛪ {{ p.assembly.short }}</span>{% endif %}
-          </span>
-        </a>
+      <div class="pgrid">
+        {% for s in g.people %}{% assign p = pb.people[s] %}{% capture meta %}{% if p.life != "" %}{{ p.life }}{% elsif p.assembly %}{{ p.assembly.short }}{% endif %}{% endcapture %}
+        {% include person-card.html person=p role=p.primary meta=meta search=p.search %}
         {% endfor %}
       </div>
     </section>
@@ -56,7 +48,7 @@ permalink: /people/
         var words = input.value.toLowerCase().split(/\s+/).filter(Boolean), any = false;
         groups.forEach(function (g) {
           var shown = 0;
-          [].forEach.call(g.querySelectorAll('.person-card'), function (c) {
+          [].forEach.call(g.querySelectorAll('.pcard'), function (c) {
             var t = c.getAttribute('data-search') || '';
             var ok = words.every(function (w) { return t.indexOf(w) >= 0; });
             c.hidden = !ok; if (ok) shown++;
@@ -68,9 +60,9 @@ permalink: /people/
     })();
     </script>
     {% else %}
-    <div class="people-grid">
+    <div class="pgrid">
       {% for p in site.people %}
-      <a class="person-card" href="{{ p.url | relative_url }}"><span class="person-card-body"><strong>{% if p.honorific %}{{ p.honorific }} {% endif %}{{ p.name }}</strong></span></a>
+      <a class="pcard" href="{{ p.url | relative_url }}"><span class="pcard-photo">{% if p.photo %}<img src="{{ p.photo | relative_url }}" alt="" loading="lazy" />{% else %}<span class="pcard-mono"><span>{{ p.name | slice: 0 }}</span></span>{% endif %}</span><span class="pcard-body"><strong class="pcard-name">{% if p.honorific %}{{ p.honorific }} {% endif %}{{ p.name }}</strong></span></a>
       {% endfor %}
     </div>
     {% endif %}

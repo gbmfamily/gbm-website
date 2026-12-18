@@ -58,18 +58,24 @@ layout: default
       <div class="assembly-leadership people-block">
         <h2>Pastors &amp; Leaders</h2>
         {% if ab.pastor %}
-        {% include person-row.html person=ab.pastor role="Assembly Pastor" since=ab.pastor_since duties=ab.pastor_duties phone=ab.pastor.phone featured=true %}
+        {% capture meta %}{% if ab.pastor_since %}Since {{ ab.pastor_since }}{% endif %}{% for d in ab.pastor_duties %}{% if forloop.first and ab.pastor_since %} · {% endif %}{{ d.title }}{% if d.place and d.place.kind != "national" %}, {{ d.place.short }}{% endif %}{% unless forloop.last %} · {% endunless %}{% endfor %}{% endcapture %}
+        {% include person-card.html person=ab.pastor role="Assembly Pastor" meta=meta wide=true %}
+        {% if ab.pastor.phone and ab.pastor.phone != "" %}<p class="pcard-phone"><a href="tel:{{ ab.pastor.phone | remove: ' ' }}">📞 {{ ab.pastor.phone }}</a></p>{% endif %}
         {% endif %}
         {% if ab.pastors.size > 0 %}
         <h3 class="people-sub">{% if ab.pastor %}Other pastors in this assembly{% else %}Pastors in this assembly{% endif %}</h3>
-        <div class="pp-list">
-          {% for row in ab.pastors %}{% include person-row.html person=row.person duties=row.duties %}{% endfor %}
+        <div class="pgrid">
+          {% for row in ab.pastors %}{% capture duty %}{% for d in row.duties %}{{ d.title }}{% if d.place and d.place.kind != "national" %}, {{ d.place.short }}{% endif %}{% unless forloop.last %} · {% endunless %}{% endfor %}{% endcapture %}{% if duty == "" %}{% assign duty = "Pastor in this assembly" %}{% endif %}
+          {% include person-card.html person=row.person role=duty %}
+          {% endfor %}
         </div>
         {% endif %}
         {% if ab.leaders.size > 0 %}
         <h3 class="people-sub">Leaders from this assembly</h3>
-        <div class="pp-list">
-          {% for row in ab.leaders %}{% include person-row.html person=row.person duties=row.duties %}{% endfor %}
+        <div class="pgrid">
+          {% for row in ab.leaders %}{% capture duty %}{% for d in row.duties %}{{ d.title }}{% if d.place and d.place.kind != "national" %}, {{ d.place.short }}{% endif %}{% unless forloop.last %} · {% endunless %}{% endfor %}{% endcapture %}{% if duty == "" %}{% assign duty = "" %}{% endif %}
+          {% include person-card.html person=row.person role=duty %}
+          {% endfor %}
         </div>
         {% endif %}
         {% if ab.past.size > 0 %}

@@ -93,19 +93,9 @@ layout: default
   <div class="fellowship-leadership">
     {% if fb.leaders.size > 0 %}
     <h2>Leadership</h2>
-    <div class="leaders-grid">
-      {% for row in fb.leaders %}{% assign r = row.person %}
-      {% if r.url %}<a class="leader-card leader-card-link" href="{{ r.url | relative_url }}">{% else %}<div class="leader-card">{% endif %}
-        <div class="leader-photo-wrapper">
-          {% if r.photo and r.photo != "" %}<img src="{{ r.photo | relative_url }}" alt="{{ r.display }}" loading="lazy" />{% else %}<div class="leader-initials">{{ r.initials }}</div>{% endif %}
-        </div>
-        <div class="leader-card-body">
-          <span class="leader-title">{{ row.role }}</span>
-          <h4>{{ r.display }}</h4>
-          {% if row.since %}<span class="leader-since">Since {{ row.since }}</span>{% endif %}
-          {% if r.url %}<span class="leader-more">View profile →</span>{% endif %}
-        </div>
-      {% if r.url %}</a>{% else %}</div>{% endif %}
+    <div class="pgrid">
+      {% for row in fb.leaders %}{% capture meta %}{% if row.since %}Since {{ row.since }}{% endif %}{% endcapture %}
+      {% include person-card.html person=row.person role=row.role meta=meta %}
       {% endfor %}
     </div>
     {% assign phones = fb.leaders | where_exp: "x", "x.phone != ''" %}

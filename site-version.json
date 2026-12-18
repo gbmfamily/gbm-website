@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "installed": [
     {
       "version": "1.0.0",
@@ -54,6 +54,12 @@
       "title": "Pastors & leaders: people pages, connected to assemblies and fellowships",
       "installedAt": "2026-12-18T13:00:59.551Z",
       "files": 43
+    },
+    {
+      "version": "1.3.1",
+      "title": "More elegant pastor and leader cards",
+      "installedAt": "2026-12-18T13:08:43.436Z",
+      "files": 8
     }
   ]
 }

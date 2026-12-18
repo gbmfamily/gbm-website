@@ -106,7 +106,7 @@ permalink: /about/
         {% if go.person.photo and go.person.photo != "" %}
         <img src="{{ go.person.photo | relative_url }}" alt="{{ go.person.display }}" loading="lazy" />
         {% else %}
-        <div class="leader-initials" style="height:100%;">{{ go.person.initials }}</div>
+        <span class="pcard-mono" aria-hidden="true"><span>{{ go.person.initials }}</span></span>
         {% endif %}
       </div>
       <div class="leader-featured-body">
@@ -117,18 +117,9 @@ permalink: /about/
       </div>
     {% if go.person.url %}</a>{% else %}</div>{% endif %}
     {% endif %}
-    <div class="leadership-grid reveal" style="margin-top:32px;">
-      {% for row in pb.national offset:1 %}{% assign r = row.person %}
-      {% if r.url %}<a class="leader-card leader-card-link" href="{{ r.url | relative_url }}">{% else %}<div class="leader-card">{% endif %}
-        <div class="leader-photo-wrapper">
-          {% if r.photo and r.photo != "" %}<img src="{{ r.photo | relative_url }}" alt="{{ r.display }}" loading="lazy" />{% else %}<div class="leader-initials">{{ r.initials }}</div>{% endif %}
-        </div>
-        <div class="leader-card-body">
-          <span class="leader-title">{{ row.title }}</span>
-          <h4>{{ r.display }}</h4>
-          {% if r.url %}<span class="leader-more">View profile →</span>{% endif %}
-        </div>
-      {% if r.url %}</a>{% else %}</div>{% endif %}
+    <div class="pgrid pgrid-center reveal" style="margin-top:32px;">
+      {% for row in pb.national offset:1 %}
+      {% include person-card.html person=row.person role=row.title %}
       {% endfor %}
     </div>
     {% else %}

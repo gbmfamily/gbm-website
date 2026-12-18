@@ -1,3 +1,7 @@
+# Release 1.3.1 (December 2026)
+
+- One portrait card for people everywhere (`_includes/person-card.html`, `.pcard` / `.pgrid` / `.pcard-wide` at the end of main.css): 4:5 photo with the brand line, monogram-in-a-ring placeholder, role / name / meta / status. Used by the directory, About (below the General Overseer), fellowship leaders and assembly pastors (wide card for the assembly pastor). Two per row on phones. Past leaders keep the compact list, restyled to match.
+
 # Release 1.3.0 (December 2026)
 
 - **People** (`_people/<slug>.md`, pages at `/people/<slug>/`, directory at `/people/`): name, `honorific`, `pastor`, `status` (active / retired / late), `photo`, `summary` + body profile, `assembly` (worships at), `ordained` / `retired` / `born` / `died` years, `phone`, `email`, `links`, `roles` (`title`, `at`: `assembly:<slug>` / `fellowship:<slug>` / `national` / text, `from`, `to`, `current`, `note`) and `milestones` (`year`, `text`). The honorific is not called `title` because Jekyll uses `page.title`.

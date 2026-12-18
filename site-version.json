@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "installed": [
     {
       "version": "1.0.0",
@@ -29,6 +29,12 @@
       "version": "1.1.1",
       "title": "Calendar wording: National with a capital N",
       "installedAt": "2026-12-18T12:18:23.877Z",
+      "files": 3
+    },
+    {
+      "version": "1.1.2",
+      "title": "Programme pages on phones",
+      "installedAt": "2026-12-18T12:23:43.633Z",
       "files": 3
     }
   ]

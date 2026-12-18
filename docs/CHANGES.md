@@ -1,3 +1,8 @@
+# Release 1.1.2 (December 2026)
+
+- Programme pages on phones: body and side cards keep their side margins (the old `.programme-body { padding: 64px 0 }` removed them) and the large empty gap under the header is gone. On desktop the content now lines up with the header.
+- Calendar on small phones: the month name no longer wraps.
+
 # Release 1.1.1 (December 2026)
 
 - Calendar: "National" capitalised in the subscribe box heading and the assembly chooser.

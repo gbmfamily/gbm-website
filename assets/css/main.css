@@ -2156,6 +2156,12 @@ a:hover > * > .card-link, a:hover .card-link { letter-spacing: 0.1em; }
 .prog-sub { font-size: 0.85rem; color: var(--text-light); }
 .prog-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-light); white-space: nowrap; }
 
+/* Programme pages: keep the side margins of .container (the old
+   "padding: 64px 0" removed them) and drop the doubled top gap. */
+.programme-body { padding: 0 24px; }
+.programme-layout { padding: 48px 0 80px; }
+.programme-main > :first-child { margin-top: 0; }
+
 @media (max-width: 1180px) {
   .nav-links { display: none; }
   .nav-toggle { display: flex; }
@@ -2165,11 +2171,16 @@ a:hover > * > .card-link, a:hover .card-link { letter-spacing: 0.1em; }
   .cal-sub-actions { justify-content: flex-start; max-width: none; }
 }
 @media (max-width: 760px) {
+  .programme-body { padding: 0 18px; }
+  .programme-layout { padding: 32px 0 56px; gap: 32px; }
+  .programme-section { margin: 28px 0; }
+  .sidebar-card { padding: 22px; }
   .cal-toolbar { flex-direction: column; align-items: stretch; }
   .cal-select { min-width: 0; width: 100%; }
   .cal-tools { justify-content: space-between; }
   .cal-search { flex: 1; min-width: 0; }
-  .cal-month-head h2 { font-size: 1.5rem; min-width: 0; flex: 1; }
+  .cal-month-head h2 { font-size: 1.3rem; min-width: 0; flex: 1; white-space: nowrap; }
+  .cal-today { padding: 10px 12px; }
   .cal-cell { min-height: 54px; align-items: center; padding: 4px 0; }
   .cal-num { align-self: center; padding: 0; }
   .cal-cell.today .cal-num { margin-right: 0; }

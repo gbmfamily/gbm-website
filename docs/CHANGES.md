@@ -1,3 +1,7 @@
+# Release 1.4.1 (December 2026)
+
+- Calendar date badges (list, month agenda, "next programmes" on assembly pages): a programme that ends in another month or year shows both dates ("30 Aug –" over "1 Sep"). The end date was left out before (`dateBlock` in `assets/js/calendar.js`).
+
 # Release 1.4.0 (December 2026)
 
 - **Today's devotion** on the home page (`_includes/daily-grace-section.html`, `assets/js/daily-grace.js`), read in the visitor's browser from dailygrace.gbmfamily.org/api by Nigerian date: title in both languages, passage, key verse, and that week's Sunday School lesson. A day with no devotion shows the next one coming; if the site cannot be reached, a plain link stays.

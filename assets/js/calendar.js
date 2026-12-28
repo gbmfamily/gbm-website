@@ -73,9 +73,14 @@
   }
   function dateBlock(ev) {
     var s = ev.start.split('-'), e = ev.end.split('-');
+    var days = ev.start.slice(0, 7) === ev.end.slice(0, 7)
+      ? [h('span', { class: 'cal-date-mon', text: Cal.MON[+s[1] - 1] }),
+        h('span', { class: 'cal-date-day', text: String(+s[2]) + (ev.end !== ev.start ? '–' + (+e[2]) : '') })]
+      // Ends in another month: both dates in full, one above the other
+      : [h('span', { class: 'cal-date-span', text: +s[2] + ' ' + Cal.MON[+s[1] - 1] + ' –' }),
+        h('span', { class: 'cal-date-span', text: +e[2] + ' ' + Cal.MON[+e[1] - 1] })];
     return h('div', { class: 'cal-date', style: { '--c': Cal.CATEGORIES[ev.prog.category].color } },
-      h('span', { class: 'cal-date-mon', text: Cal.MON[+s[1] - 1] }),
-      h('span', { class: 'cal-date-day', text: String(+s[2]) + (ev.end !== ev.start ? '–' + (s[1] === e[1] ? +e[2] : '') : '') }),
+      days,
       h('span', { class: 'cal-date-wd', text: Cal.DAY[Cal.weekday(ev.start)] + (ev.end !== ev.start ? ' – ' + Cal.DAY[Cal.weekday(ev.end)] : '') }));
   }
   function relative(ev, today) {

@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "installed": [
     {
       "version": "1.0.0",
@@ -66,6 +66,12 @@
       "title": "Today's devotion on the home page, and links to Daily Grace",
       "installedAt": "2026-12-28T20:16:46Z",
       "files": 9
+    },
+    {
+      "version": "1.4.1",
+      "title": "Calendar: end dates that fall in the next month",
+      "installedAt": "2026-12-28T20:44:47Z",
+      "files": 5
     }
   ]
 }

@@ -407,7 +407,7 @@
     main.appendChild(h('section', { class: 'panel subtle' }, h('h2', { text: 'Good to know' }), h('ul', { class: 'tips' },
       h('li', { text: 'After publishing, the website updates in about 2 minutes. Refresh the page to see it.' }),
       h('li', { text: 'Photos you upload are sent when you publish. Publish before closing the browser, or upload them again.' }),
-      h('li', { text: 'Hymns are managed on hymns.gbmfamily.org, and the GBMSF pages on gbmsf.org. They each have their own console.' }),
+      h('li', { text: 'Hymns are managed on hymns.gbmfamily.org, the devotions on dailygrace.gbmfamily.org, and the GBMSF pages on gbmsf.org. They each have their own console.' }),
       h('li', {}, 'Something wrong? Every publish is a commit, so it can be undone on GitHub. ', h('button', { class: 'linkish', onclick: function () { load().catch(function (e) { toast(friendly(e), 'error'); }); }, text: 'Reload from GitHub' }))
     )));
   }

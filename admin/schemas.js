@@ -80,7 +80,7 @@
           { k: 'assemblies', t: 'assemblies', l: 'Assemblies in this group' }
         ]}
       ]},
-      settings: { file: '_data/settings.json', title: 'Site settings', icon: '⚙️', intro: 'Contact details, social media, the announcement bar, links to other GBM sites and the Hymns of Grace box.', fields: [
+      settings: { file: '_data/settings.json', title: 'Site settings', icon: '⚙️', intro: 'Contact details, social media, the announcement bar, links to other GBM sites, and the Daily Grace and Hymns of Grace boxes.', fields: [
         { k: 'church', t: 'group', l: 'Contact details', fields: [
           { k: 'address', t: 'textarea', l: 'Address' }, { k: 'email', t: 'text', l: 'Email' }, { k: 'phone', t: 'text', l: 'Phone' },
           { k: 'founded', t: 'text', l: 'Year founded' }, { k: 'youtube', t: 'url', l: 'YouTube channel (Watch button)' }
@@ -96,6 +96,10 @@
         { k: 'family_sites', t: 'repeat', l: 'GBM family sites', item: 'Site', h: 'Shown on the home page and in the footer.', fields: [
           { k: 'name', t: 'text', l: 'Name' }, { k: 'url', t: 'url', l: 'Address' }, { k: 'description', t: 'textarea', l: 'Description' },
           { k: 'label', t: 'text', l: 'Button text' }, { k: 'show_in_nav', t: 'bool', l: 'Also show in the main menu' }, { k: 'nav_label', t: 'text', l: 'Menu label' }
+        ]},
+        { k: 'daily_grace', t: 'group', l: 'Daily Grace box (home page)', h: 'Shows today\'s devotion by itself, by Nigerian time. The devotions are edited in the Daily Grace console.', fields: [
+          { k: 'show_on_home', t: 'bool', l: 'Show today\'s devotion' },
+          { k: 'site_url', t: 'url', l: 'Daily Grace website' }, { k: 'api_url', t: 'url', l: 'Daily Grace API address' }
         ]},
         { k: 'hymns', t: 'group', l: 'Hymns of Grace box (home page)', fields: [
           { k: 'show_on_home', t: 'bool', l: 'Show hymn of the day and hymn search' },

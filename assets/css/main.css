@@ -2461,3 +2461,30 @@ a.pcard:hover .pcard-go span { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) {
   .pcard, .pcard-photo img, .pcard-go span { transition: none; }
 }
+
+/* Today's devotion (home page), from dailygrace.gbmfamily.org */
+.dg-card { display: grid; grid-template-columns: 1.15fr 1fr; border-radius: 20px; overflow: hidden; background: var(--white); border: 1px solid rgba(13,27,42,0.07); box-shadow: var(--shadow-soft); }
+.dg-card > * { min-width: 0; }
+.dg-main { padding: 36px; }
+.dg-main:only-child { grid-column: 1 / -1; }
+.dg-date { margin: 0 0 12px; font-size: 0.95rem; font-weight: 600; color: var(--passion-red); }
+.dg-main h3 { font-size: 2.1rem; line-height: 1.1; text-transform: uppercase; color: var(--dark-blue); margin-bottom: 8px; overflow-wrap: break-word; }
+.dg-yo { margin: 0 0 14px; font-style: italic; color: var(--text-light); }
+.dg-ref { margin: 0 0 24px; font-weight: 600; color: var(--text); }
+.dg-ref span { font-weight: 400; color: var(--text-light); }
+.dg-text { margin: 0 0 24px; max-width: 520px; font-size: 1.05rem; color: var(--text-light); }
+.dg-side { display: flex; flex-direction: column; gap: 24px; justify-content: space-between; padding: 36px; background: var(--navy-grad); color: var(--white); }
+.dg-side blockquote { margin: 0; padding: 0; border: 0; background: none; font-size: 1.15rem; line-height: 1.65; color: var(--white); }
+.dg-side cite { display: block; margin-top: 10px; font-style: normal; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+.dg-lesson { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.16); color: var(--white); }
+.dg-lesson small { grid-column: 1 / -1; font-size: 0.85rem; color: rgba(255,255,255,0.7); }
+.dg-lesson strong { font-weight: 600; text-transform: uppercase; font-size: 0.95rem; }
+.dg-lesson:hover, .dg-lesson:hover strong { color: #ffb39c; }
+@media (max-width: 900px) { .dg-card { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .dg-main, .dg-side { padding: 26px; } .dg-main h3 { font-size: 1.75rem; } }
+@media (max-width: 560px) { .dg-section .section-header-row .btn { display: none; } .dg-main .btn { width: 100%; justify-content: center; padding-left: 14px; padding-right: 14px; text-align: center; } }
+
+/* Main menu with the Daily Grace link: tighter, and never on two lines */
+.nav-links a { white-space: nowrap; letter-spacing: 0.05em; padding: 8px 9px; }
+.nav-links a:not(.btn-nav)::after { left: 9px; right: 9px; }
+.nav-brand { flex-shrink: 0; }

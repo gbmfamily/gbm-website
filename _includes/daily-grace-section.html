@@ -1,0 +1,26 @@
+{% comment %}
+  Today's devotion, read live from the Daily Grace site in the visitor's
+  browser (settings.json → daily_grace), so it is always today's. If the
+  site cannot be reached the section still links to it.
+{% endcomment %}
+{% assign dg = site.data.settings.daily_grace %}
+{% if dg.show_on_home %}
+<section class="section dg-section" id="daily-grace" data-dg-api="{{ dg.api_url }}" data-dg-site="{{ dg.site_url }}">
+  <div class="container">
+    <div class="section-header-row reveal">
+      <div>
+        <span class="eyebrow">Daily Grace</span>
+        <h2>Today's Devotion</h2>
+      </div>
+      <a href="{{ dg.site_url }}" class="btn btn-ghost" target="_blank" rel="noopener">Open Daily Grace ↗</a>
+    </div>
+    <article class="dg-card reveal" data-dg-card aria-live="polite">
+      <div class="dg-main">
+        <p class="dg-text">A reading, a key verse and a prayer for every day of the year, in English and Yoruba.</p>
+        <a href="{{ dg.site_url }}" class="btn btn-primary" target="_blank" rel="noopener">Read today's devotion ↗</a>
+      </div>
+    </article>
+  </div>
+</section>
+<script src="{{ '/assets/js/daily-grace.js' | relative_url }}" defer></script>
+{% endif %}

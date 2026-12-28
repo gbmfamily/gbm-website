@@ -30,6 +30,14 @@
       "nav_label": "Hymns"
     },
     {
+      "name": "Daily Grace",
+      "url": "https://dailygrace.gbmfamily.org",
+      "description": "Our daily devotional in English and Yoruba: a reading, a key verse and a prayer for every day, with the Sunday School lessons.",
+      "label": "Read today's devotion",
+      "show_in_nav": true,
+      "nav_label": "Daily Grace"
+    },
+    {
       "name": "GBM Students Fellowship",
       "url": "https://gbmsf.org",
       "description": "Grace Bible Mission Students Fellowship: chapters on campuses, meeting times and leaders.",
@@ -44,5 +52,10 @@
     "api_url": "https://hymns.gbmfamily.org/api",
     "hymn_page": "https://hymns.gbmfamily.org/hymns/{n}/",
     "search_page": "https://hymns.gbmfamily.org/search/?q={q}"
+  },
+  "daily_grace": {
+    "show_on_home": true,
+    "site_url": "https://dailygrace.gbmfamily.org",
+    "api_url": "https://dailygrace.gbmfamily.org/api"
   }
 }

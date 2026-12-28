@@ -52,6 +52,8 @@ title: Home
   </div>
 </section>
 
+{% include daily-grace-section.html %}
+
 <!-- ═════════════ SPECIAL PROGRAMMES ═════════════ -->
 {% comment %}
   Both sections follow the date in the visitor's browser (assets/js/calendar.js):

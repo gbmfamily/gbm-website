@@ -1,3 +1,9 @@
+# Release 1.4.0 (December 2026)
+
+- **Today's devotion** on the home page (`_includes/daily-grace-section.html`, `assets/js/daily-grace.js`), read in the visitor's browser from dailygrace.gbmfamily.org/api by Nigerian date: title in both languages, passage, key verse, and that week's Sunday School lesson. A day with no devotion shows the next one coming; if the site cannot be reached, a plain link stays.
+- Settings: `daily_grace` (`show_on_home`, `site_url`, `api_url`) with a console group, and Daily Grace added to `family_sites` (main menu, footer, home page).
+- Main menu: tighter spacing so nine links stay on one line.
+
 # Release 1.3.1 (December 2026)
 
 - One portrait card for people everywhere (`_includes/person-card.html`, `.pcard` / `.pgrid` / `.pcard-wide` at the end of main.css): 4:5 photo with the brand line, monogram-in-a-ring placeholder, role / name / meta / status. Used by the directory, About (below the General Overseer), fellowship leaders and assembly pastors (wide card for the assembly pastor). Two per row on phones. Past leaders keep the compact list, restyled to match.

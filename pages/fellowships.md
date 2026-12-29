@@ -4,6 +4,8 @@ title: Our Fellowships
 eyebrow: Find Your Community
 subtitle: Every person has a place in the GBM family. Our fellowships are designed to help you grow in faith with people who understand your season of life.
 permalink: /fellowships/
+seo_title: "Our Fellowships"
+description: "Fellowships in Grace Bible Mission for couples, men, women, singles, students and teenagers, and house fellowship near your home."
 ---
 
 <section class="section">

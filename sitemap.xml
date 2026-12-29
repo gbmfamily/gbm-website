@@ -1,0 +1,16 @@
+---
+layout: null
+sitemap: false
+---
+{%- assign seo = site.data.seo_build -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for p in site.html_pages -%}{%- unless p.sitemap == false or p.noindex or p.url contains "/admin" -%}
+{%- assign u = p.url | replace: "/index.html", "/" -%}{%- assign d = seo.pages[u] %}
+<url><loc>{{ u | absolute_url }}</loc>{% if d and d != "" %}<lastmod>{{ d }}</lastmod>{% endif %}</url>
+{%- endunless -%}{%- endfor -%}
+{%- assign names = "assemblies,fellowships,programmes,people,posts" | split: "," -%}
+{%- for n in names -%}{%- for p in site[n] -%}{%- unless p.sitemap == false -%}{%- assign d = seo.docs[p.path] %}
+<url><loc>{{ p.url | absolute_url }}</loc>{% if d %}<lastmod>{{ d }}</lastmod>{% endif %}</url>
+{%- endunless -%}{%- endfor -%}{%- endfor %}
+</urlset>

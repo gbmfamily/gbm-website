@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "installed": [
     {
       "version": "1.0.0",
@@ -72,6 +72,12 @@
       "title": "Calendar: end dates that fall in the next month",
       "installedAt": "2026-12-28T20:44:47Z",
       "files": 5
+    },
+    {
+      "version": "1.5.0",
+      "title": "Easier to find on Google, with link previews",
+      "installedAt": "2026-12-29T09:40:00Z",
+      "files": 21
     }
   ]
 }

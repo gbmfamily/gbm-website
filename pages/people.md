@@ -4,6 +4,8 @@ title: Pastors & Leaders
 eyebrow: Our People
 subtitle: The pastors, leaders and officers who serve across Grace Bible Mission, past and present.
 permalink: /people/
+seo_title: "Pastors & Leaders"
+description: "The pastors, leaders and officers of Grace Bible Mission: who they are, where they serve now and where they have served."
 ---
 
 {% assign pb = site.data.people_build %}

@@ -1,0 +1,106 @@
+{%- comment -%}
+  Everything Google, Bing and WhatsApp read about a page: title, description,
+  address, link preview and structured data. Nothing here is visible on the page.
+  It writes itself from the content, so new assemblies, programmes and people need
+  nothing extra. A page can override with "seo_title" or "description" in its
+  front matter. Dates in sitemap.xml come from tools/build-seo.js.
+{%- endcomment -%}
+{%- assign settings = site.data.settings -%}
+{%- assign org_id = site.url | append: "/#organization" -%}
+{%- assign url = page.url | replace: "/index.html", "/" | absolute_url -%}
+{%- assign kind = page.collection -%}
+{%- assign t = page.seo_title | default: page.title -%}
+{%- assign desc = page.description -%}
+{%- assign image = "/assets/img/share.jpg" -%}
+{%- assign image_alt = "Grace Bible Mission. Preach, Teach, Disciple" -%}
+{%- assign crumb = "" -%}{%- assign crumb_url = "" -%}
+
+{%- if kind == "assemblies" -%}
+  {%- assign crumb = "Our Assemblies" -%}{%- assign crumb_url = "/assemblies/" -%}
+  {%- assign parts = page.address | split: ", " -%}
+  {%- assign town = parts.last -%}{%- assign region = "" -%}
+  {%- if town contains "State" -%}{%- assign region = town -%}{%- assign i = parts.size | minus: 2 -%}{%- if i >= 0 -%}{%- assign town = parts[i] -%}{%- endif -%}{%- endif -%}
+  {%- assign t = page.name -%}
+  {%- unless page.name contains town -%}{%- assign t = page.name | append: ", " | append: town -%}{%- endunless -%}
+  {%- unless desc -%}
+    {%- capture desc -%}{{ page.name }}, a Grace Bible Mission church in {{ town }}. Address: {{ page.address }}.{% for s in page.service_times %} {{ s | replace: " — ", " " }}{% if forloop.last %}.{% else %},{% endif %}{% endfor %} Everyone is welcome.{%- endcapture -%}
+  {%- endunless -%}
+{%- elsif kind == "fellowships" -%}
+  {%- assign crumb = "Our Fellowships" -%}{%- assign crumb_url = "/fellowships/" -%}
+  {%- assign t = page.name -%}
+  {%- unless desc -%}{%- assign desc = page.content | markdownify | strip_html | strip -%}{%- if desc == "" -%}{%- capture desc -%}{{ page.name }}, a fellowship of Grace Bible Mission. {{ page.tagline }}{%- endcapture -%}{%- endif -%}{%- endunless -%}
+{%- elsif kind == "programmes" -%}
+  {%- assign crumb = "Programmes" -%}{%- assign crumb_url = "/programmes/" -%}
+  {%- assign cb = site.data.calendar_build.programmes[page.slug] -%}
+  {%- assign when = page.dates -%}{%- assign where = page.venue -%}
+  {%- if cb and cb.dates.size > 0 -%}
+    {%- if cb.dates.size == 1 -%}{%- assign when = cb.date_label -%}{%- else -%}{%- capture when -%}{{ cb.dates.size }} dates in {{ cb.year }}{%- endcapture -%}{%- endif -%}
+    {%- assign y = cb.year | append: "" -%}
+    {%- unless t contains y -%}{%- if cb.dates.size == 1 -%}{%- capture t -%}{{ t }}, {{ cb.date_label }}{%- endcapture -%}{%- else -%}{%- capture t -%}{{ t }} {{ y }}{%- endcapture -%}{%- endif -%}{%- endunless -%}
+    {%- assign where = "" -%}
+    {%- if cb.where.kind == "each" -%}{%- assign where = "in every assembly" -%}{%- elsif cb.where.kind == "groups" -%}{%- assign where = "by assembly group" -%}{%- elsif cb.where.place -%}{%- capture where -%}at {{ cb.where.text }}{%- endcapture -%}{%- endif -%}
+  {%- endif -%}
+  {%- unless desc -%}
+    {%- capture desc -%}{{ page.title }}{% if page.theme and page.theme != "" %}, “{{ page.theme }}”{% endif %}: a Grace Bible Mission programme{% if when and when != "" %}, {{ when }}{% endif %}{% if where and where != "" %}, {{ where }}{% endif %}. {% if page.audience and page.audience != "" %}For {{ page.audience | slice: 0 | downcase }}{{ page.audience | slice: 1, 200 }}. {% endif %}{{ page.content | markdownify | strip_html | strip }}{%- endcapture -%}
+  {%- endunless -%}
+  {%- if page.banner and page.banner != "" -%}{%- assign image = page.banner -%}{%- assign image_alt = page.title -%}{%- endif -%}
+{%- elsif kind == "people" -%}
+  {%- assign crumb = "Pastors & Leaders" -%}{%- assign crumb_url = "/people/" -%}
+  {%- assign p = site.data.people_build.people[page.slug] -%}
+  {%- capture pname -%}{% if page.honorific and page.honorific != "" %}{{ page.honorific }} {% endif %}{{ page.name }}{%- endcapture -%}
+  {%- assign t = pname -%}
+  {%- if p.primary and p.primary != "" -%}{%- capture t -%}{{ pname }}, {{ p.primary }}{%- endcapture -%}{%- endif -%}
+  {%- unless desc -%}{%- capture desc -%}{{ t }}{% if p.assembly %}, {{ p.assembly.name }}{% endif %}, Grace Bible Mission. {{ page.summary }}{%- endcapture -%}{%- endunless -%}
+{%- elsif kind == "posts" -%}
+  {%- unless desc -%}{%- assign desc = page.content | markdownify | strip_html | strip -%}{%- endunless -%}
+{%- endif -%}
+
+{%- assign desc = desc | default: site.description | strip_html | normalize_whitespace | truncate: 200, "…" -%}
+{%- if page.url == "/" or page.url == "/index.html" -%}{%- assign full = t -%}{%- else -%}{%- capture full -%}{{ t }} | {{ site.title }}{%- endcapture -%}{%- endif -%}
+<title>{{ full | escape_once }}</title>
+  <meta name="description" content="{{ desc | escape_once }}" />
+  {% if page.noindex %}<meta name="robots" content="noindex, follow" />{% else %}<link rel="canonical" href="{{ url }}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />{% endif %}
+  <meta property="og:type" content="{% if kind == 'posts' %}article{% else %}website{% endif %}" />
+  <meta property="og:site_name" content="{{ site.title }}" />
+  <meta property="og:locale" content="en_NG" />
+  <meta property="og:title" content="{{ t | escape_once }}" />
+  <meta property="og:description" content="{{ desc | escape_once }}" />
+  <meta property="og:url" content="{{ url }}" />
+  <meta property="og:image" content="{{ image | absolute_url }}" />
+  {% if image == "/assets/img/share.jpg" %}<meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  {% endif %}<meta property="og:image:alt" content="{{ image_alt | escape_once }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+{% unless page.noindex %}  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@graph": [
+    {"@type": "Organization", "@id": {{ org_id | jsonify }}, "name": {{ site.title | jsonify }}, "alternateName": "GBM", "url": {{ "/" | absolute_url | jsonify }},
+     "logo": {{ "/assets/img/logo-512.jpg" | absolute_url | jsonify }}, "foundingDate": {{ settings.church.founded | jsonify }}, "email": {{ settings.church.email | jsonify }},
+     "address": {"@type": "PostalAddress", "streetAddress": {{ settings.church.address | split: ", Osogbo" | first | jsonify }}, "addressLocality": "Osogbo", "addressRegion": "Osun State", "addressCountry": "NG"}
+     {%- assign same = "" | split: "" -%}{%- for s in settings.social -%}{%- if s[1] != "" -%}{%- assign same = same | push: s[1] -%}{%- endif -%}{%- endfor -%}
+     {%- if same.size > 0 -%}, "sameAs": {{ same | jsonify }}{%- endif -%}}
+    {%- if page.url == "/" or page.url == "/index.html" -%},
+    {"@type": "WebSite", "@id": {{ site.url | append: "/#website" | jsonify }}, "name": {{ site.title | jsonify }}, "alternateName": ["GBM", "GBM Family"], "url": {{ "/" | absolute_url | jsonify }}, "inLanguage": "en", "publisher": {"@id": {{ org_id | jsonify }}}}
+    {%- else -%},
+    {"@type": "BreadcrumbList", "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ "/" | absolute_url | jsonify }}}
+      {%- if crumb != "" -%}, {"@type": "ListItem", "position": 2, "name": {{ crumb | jsonify }}, "item": {{ crumb_url | absolute_url | jsonify }}}, {"@type": "ListItem", "position": 3, "name": {{ page.name | default: page.title | jsonify }}, "item": {{ url | jsonify }}}
+      {%- else -%}, {"@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": {{ url | jsonify }}}{%- endif -%}]}
+    {%- endif -%}
+    {%- if kind == "assemblies" -%},
+    {"@type": ["Church", "Organization"], "@id": {{ url | append: "#church" | jsonify }}, "name": {{ page.name | jsonify }}, "url": {{ url | jsonify }}, "image": {{ page.banner | default: image | absolute_url | jsonify }}, "description": {{ desc | jsonify }}, "parentOrganization": {"@id": {{ org_id | jsonify }}},
+     {% if page.phone and page.phone != "" %}"telephone": {{ page.phone | jsonify }}, {% endif -%}
+     "address": {"@type": "PostalAddress", "streetAddress": {{ page.address | jsonify }}, "addressLocality": {{ town | jsonify }}, {% if region != "" %}"addressRegion": {{ region | jsonify }}, {% endif %}"addressCountry": "NG"}}
+    {%- elsif kind == "programmes" and cb and cb.where.place and cb.where.kind == "one" -%}
+    {%- for d in cb.dates -%},
+    {"@type": "Event", "name": {{ page.title | jsonify }}, "startDate": {{ d.start | jsonify }}, "endDate": {{ d.end | default: d.start | jsonify }}, "url": {{ url | jsonify }}, "image": {{ image | absolute_url | jsonify }}, "description": {{ desc | jsonify }},
+     "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/{% if cb.status == 'cancelled' %}EventCancelled{% elsif cb.status == 'postponed' %}EventPostponed{% else %}EventScheduled{% endif %}",
+     "location": {"@type": "Place", "name": {{ cb.where.place.name | jsonify }}, "address": {{ cb.where.place.address | default: cb.where.place.name | append: ", Nigeria" | jsonify }}}, "organizer": {"@id": {{ org_id | jsonify }}}}
+    {%- endfor -%}
+    {%- elsif kind == "people" -%},
+    {"@type": "Person", "@id": {{ url | append: "#person" | jsonify }}, "name": {{ page.name | jsonify }}, {% if page.honorific and page.honorific != "" %}"honorificPrefix": {{ page.honorific | jsonify }}, {% endif %}{% if p.status == "active" and p.primary and p.primary != "" %}"jobTitle": {{ p.primary | jsonify }}, {% endif %}{% if p.photo and p.photo != "" %}"image": {{ p.photo | absolute_url | jsonify }}, {% endif %}"url": {{ url | jsonify }}, "affiliation": {"@id": {{ org_id | jsonify }}}}
+    {%- elsif kind == "posts" -%},
+    {"@type": "Article", "headline": {{ page.title | jsonify }}, "datePublished": {{ page.date | date_to_xmlschema | jsonify }}, "url": {{ url | jsonify }}, "image": {{ image | absolute_url | jsonify }}, "author": {"@id": {{ org_id | jsonify }}}, "publisher": {"@id": {{ org_id | jsonify }}}}
+    {%- endif -%}
+  ]}
+  </script>{% endunless %}

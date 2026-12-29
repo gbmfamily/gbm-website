@@ -13,3 +13,5 @@ dist/
 _data/calendar_build.json
 # People build output (tools/build-people.js runs before Jekyll)
 _data/people_build.json
+# Sitemap dates (tools/build-seo.js runs before Jekyll)
+_data/seo_build.json

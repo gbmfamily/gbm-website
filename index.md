@@ -1,6 +1,8 @@
 ---
 layout: home
 title: Home
+seo_title: "Grace Bible Mission (GBM) | Church in Osogbo, Nigeria"
+description: "Grace Bible Mission is a Bible-teaching church family with its headquarters in Osogbo, Nigeria. Find an assembly near you, service times, programmes and today's devotion."
 ---
 {% comment %}
   Home page. The words on this page come from _data/home.json

@@ -22,3 +22,8 @@ git tag v1.0.1
 - If a change alters the shape of content files, convert old shapes in code (in the templates and when the console loads), and test load → edit → publish → reload for every field.
 - Keep big images out of code updates.
 - The format string is `gbm-update` and the extension `.gbm`; the console's storage keys start with `gbmfamily.`. Do not reuse GBMSF's.
+
+## Search engines and link previews
+- `_includes/seo.html` writes every page's title, description, canonical address, link preview and structured data from the content itself (jekyll-seo-tag is no longer used). To override one page, add `seo_title` or `description` to its front matter.
+- `sitemap.xml` is our own file. Its dates come from `tools/build-seo.js`, which reads the git history in the Pages workflow (`fetch-depth: 0`), so a date moves only when that content changes.
+- `assets/img/share.jpg` is the picture shown when a page without its own banner is shared.

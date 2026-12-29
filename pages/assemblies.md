@@ -4,6 +4,8 @@ title: Our Assemblies
 eyebrow: Find Us Near You
 subtitle: Grace Bible Mission has assemblies across Osogbo, Osun State and beyond. Find the one closest to you.
 permalink: /assemblies/
+seo_title: "Our Assemblies: Churches in Osogbo, Ilesa, Ede and Ibadan"
+description: "Find a Grace Bible Mission church near you: addresses and Sunday service times for every assembly in Osogbo, Ilesa, Ede, Ibadan and across Osun State."
 ---
 
 <section class="section">

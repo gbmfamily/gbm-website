@@ -4,6 +4,8 @@ title: Programmes
 eyebrow: Special Events
 subtitle: Grace Bible Mission hosts special programmes throughout the year — encounters with God through the Word, worship, and fellowship.
 permalink: /programmes/
+seo_title: "Church Programmes and Events"
+description: "Camps, retreats, conventions, prayer meetings and special services of Grace Bible Mission, with dates and venues for the year."
 ---
 {% comment %}
   Highlights = programmes with "Show on home page" ticked or a banner.

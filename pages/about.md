@@ -4,6 +4,8 @@ title: About GBM
 eyebrow: Who We Are
 subtitle: Grace Bible Mission — a church rooted in the Word, Spirit-filled, and sent into the world.
 permalink: /about/
+seo_title: "About Grace Bible Mission: Beliefs, History and Leaders"
+description: "What Grace Bible Mission believes, how the church began in Osogbo in 1987, its vision and mission, its weekly programmes and its national leaders."
 ---
 
 {% assign about = site.data.about %}

@@ -1,3 +1,10 @@
+# Release 1.8.0 (December 2026)
+
+- **One place for contact details and social links**: `/api/site.json` (`api/site.json`) publishes the church's address, email, phone, year founded and social links from `_data/settings.json`. Hymns of Grace and Daily Grace read it at every build (theirs run nightly). Fields may be added, never renamed or removed.
+- The Watch button uses `social.youtube`; the second YouTube field (`church.youtube`) is gone.
+- Structured data gains `telephone` once a phone number is set.
+- **Content** (`--with-content`): Instagram is @gbm__global (`_data/settings.json`).
+
 # Release 1.7.0 (December 2026)
 
 - **Blog** at `/blog/` (`pages/blog.md`, `_layouts/post.html`, `_includes/post-card.html`): cover, topic, reading time, author from People, scripture quotes, helpful links, share buttons, "Read next". Titles, previews, Article data, sitemap and feed come with each post. Everything stays hidden until the first post is published.

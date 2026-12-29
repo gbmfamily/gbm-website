@@ -217,7 +217,7 @@ description: "Grace Bible Mission is a Bible-teaching church family with its hea
     <h2>{{ home.connect.title }}</h2>
     <p>{{ home.connect.text }}</p>
     <div class="connect-actions">
-      {% if settings.church.youtube and settings.church.youtube != "" %}<a href="{{ settings.church.youtube }}" class="btn btn-primary" target="_blank" rel="noopener">Watch on YouTube</a>{% endif %}
+      {% if settings.social.youtube and settings.social.youtube != "" %}<a href="{{ settings.social.youtube }}" class="btn btn-primary" target="_blank" rel="noopener">Watch on YouTube</a>{% endif %}
       <a href="{{ '/fellowships/' | relative_url }}" class="btn btn-outline">Find a Fellowship</a>
     </div>
   </div>

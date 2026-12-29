@@ -411,13 +411,14 @@ The map section only appears on the page when `map_embed` is filled in.
 | Setting | What it controls |
 |---|---|
 | `church.email`, `church.phone` | Contact shown in footer and on About |
-| `church.youtube` | YouTube channel link (Watch button) |
 | `church.address` | HQ address shown in footer |
 | `church.founded` | Year founded (shown in footer) |
-| `social.*` | Site-wide social media links |
+| `social.*` | Site-wide social media links (`social.youtube` is also the Watch button) |
 | `announcement.*` | Optional red bar above the menu on every page |
 | `family_sites` | Hymns of Grace, GBMSF and any other GBM site: home page cards, footer, and the menu when `show_in_nav` is true |
 | `hymns.*` | The hymn of the day and hymn search box on the home page |
+
+The `church` and `social` blocks are also published at `/api/site.json` (`api/site.json`). The Hymns of Grace and Daily Grace sites read it at every build, including one each night, so contact details and social links are changed only here. Only add fields to that file; never rename or remove one.
 
 ---
 

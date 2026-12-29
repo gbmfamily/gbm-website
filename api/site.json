@@ -1,0 +1,21 @@
+---
+layout: null
+permalink: /api/site.json
+---
+{%- comment -%}
+  The church's shared details for our other websites (Hymns of Grace, Daily Grace).
+  Everything comes from _data/settings.json, so it is edited once, in the console
+  under Site settings. Those sites read this file when they build: only add fields,
+  never rename or remove one.
+{%- endcomment -%}
+{%- assign s = site.data.settings -%}
+{
+  "id": {{ site.url | append: "/#organization" | jsonify }},
+  "name": {{ site.title | jsonify }},
+  "url": {{ site.url | append: "/" | jsonify }},
+  "founded": {{ s.church.founded | default: "" | jsonify }},
+  "address": {{ s.church.address | default: "" | jsonify }},
+  "email": {{ s.church.email | default: "" | jsonify }},
+  "phone": {{ s.church.phone | default: "" | jsonify }},
+  "social": {{ s.social | jsonify }}
+}

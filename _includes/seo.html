@@ -83,7 +83,7 @@
 {% unless noindex %}  <script type="application/ld+json">
   {"@context": "https://schema.org", "@graph": [
     {"@type": "Organization", "@id": {{ org_id | jsonify }}, "name": {{ site.title | jsonify }}, "alternateName": "GBM", "url": {{ "/" | absolute_url | jsonify }},
-     "logo": {{ "/assets/img/logo-512.jpg" | absolute_url | jsonify }}, "foundingDate": {{ settings.church.founded | jsonify }}, "email": {{ settings.church.email | jsonify }},
+     "logo": {{ "/assets/img/logo-512.jpg" | absolute_url | jsonify }}, "foundingDate": {{ settings.church.founded | jsonify }}, "email": {{ settings.church.email | jsonify }}, {% if settings.church.phone and settings.church.phone != "" %}"telephone": {{ settings.church.phone | jsonify }}, {% endif %}
      "address": {"@type": "PostalAddress", "streetAddress": {{ settings.church.address | split: ", Osogbo" | first | jsonify }}, "addressLocality": "Osogbo", "addressRegion": "Osun State", "addressCountry": "NG"}
      {%- assign same = "" | split: "" -%}{%- for s in settings.social -%}{%- if s[1] != "" -%}{%- assign same = same | push: s[1] -%}{%- endif -%}{%- endfor -%}
      {%- if same.size > 0 -%}, "sameAs": {{ same | jsonify }}{%- endif -%}}

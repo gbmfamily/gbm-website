@@ -4,11 +4,14 @@ permalink: /api/site.json
 ---
 {%- comment -%}
   The church's shared details for our other websites (Hymns of Grace, Daily Grace).
-  Everything comes from _data/settings.json, so it is edited once, in the console
-  under Site settings. Those sites read this file when they build: only add fields,
-  never rename or remove one.
+  Contact details and social links come from _data/settings.json, edited once in the
+  console under Site settings; the main menu comes from _data/menu.json. Those sites
+  read this file when they build: only add fields, never rename or remove one.
 {%- endcomment -%}
 {%- assign s = site.data.settings -%}
+{%- capture rows -%}{% include menu-rows.html %}{%- endcapture -%}
+{%- assign rows = rows | split: "~~" -%}
+{%- assign last = "" -%}
 {
   "id": {{ site.url | append: "/#organization" | jsonify }},
   "name": {{ site.title | jsonify }},
@@ -17,5 +20,17 @@ permalink: /api/site.json
   "address": {{ s.church.address | default: "" | jsonify }},
   "email": {{ s.church.email | default: "" | jsonify }},
   "phone": {{ s.church.phone | default: "" | jsonify }},
-  "social": {{ s.social | jsonify }}
+  "social": {{ s.social | jsonify }},
+  "menu": [
+{%- for row in rows -%}
+  {%- assign part = row | split: "%%" -%}{%- assign cell = part[1] | split: "||" -%}
+  {%- assign first = cell[0] | slice: 0 -%}{%- assign url = cell[0] -%}{%- if first == "/" -%}{%- assign url = cell[0] | absolute_url -%}{%- endif -%}
+  {%- if part[0] != last -%}{%- unless forloop.first -%}]},{%- endunless %}
+    { "label": {{ part[0] | jsonify }}, "links": [{%- else -%},{%- endif %}
+      { "label": {{ cell[1] | jsonify }}, "url": {{ url | jsonify }}, "footer": {{ cell[2] | jsonify }} }
+  {%- assign last = part[0] -%}
+{%- endfor -%}
+{%- if rows.size > 0 -%}]}{%- endif %}
+  ],
+  "visit": { "label": {{ site.data.menu.visit.label | jsonify }}, "url": {{ site.data.menu.visit.url | absolute_url | jsonify }} }
 }

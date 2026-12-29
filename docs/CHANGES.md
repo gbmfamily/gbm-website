@@ -1,3 +1,9 @@
+# Release 1.9.0 (December 2026)
+
+- **One place for the main menu**: `_data/menu.json`. `_includes/menu-rows.html` reads it for the menu, the footer's Explore list and `/api/site.json` (new fields `menu` and `visit`, addresses in full, hidden links left out). Hymns of Grace and Daily Grace (1.7.0) draw their menu from there and check for changes twice an hour (`church-watch.yml` in their repositories).
+- The `.gm-*` CSS and menu code are still separate copies in the three repositories: change the look in all three.
+- Footer: Pastors & Leaders now comes second, as in the menu.
+
 # Release 1.8.0 (December 2026)
 
 - **One place for contact details and social links**: `/api/site.json` (`api/site.json`) publishes the church's address, email, phone, year founded and social links from `_data/settings.json`. Hymns of Grace and Daily Grace read it at every build (theirs run nightly). Fields may be added, never renamed or removed.

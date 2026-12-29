@@ -418,7 +418,16 @@ The map section only appears on the page when `map_embed` is filled in.
 | `family_sites` | Hymns of Grace, GBMSF and any other GBM site: home page cards, footer, and the menu when `show_in_nav` is true |
 | `hymns.*` | The hymn of the day and hymn search box on the home page |
 
-The `church` and `social` blocks are also published at `/api/site.json` (`api/site.json`). The Hymns of Grace and Daily Grace sites read it at every build, including one each night, so contact details and social links are changed only here. Only add fields to that file; never rename or remove one.
+The `church` and `social` blocks are also published at `/api/site.json` (`api/site.json`), with the main menu. The Hymns of Grace and Daily Grace sites look at it twice an hour and rebuild when it changes, so contact details, social links and the menu are changed only here. Only add fields to that file; never rename or remove one.
+
+### Main menu: `_data/menu.json`
+
+The ONE place for the menu of all three sites (and the page lists in the church and hymns footers).
+
+- Each group has a `label` and its `links`, shown in the order written. A link has a `label` and a `url` (this site's pages start with `/`), and may have a `footer` label for the footers.
+- `{ "family_sites": true }` stands for the GBM sites ticked "Also show in the main menu" in Console → Site settings.
+- `"only_with_posts": true` hides a link until the blog has a published post.
+- Do not put `%%`, `||` or `~~` in a label.
 
 ---
 
@@ -463,7 +472,8 @@ gbm-website/
 │   └── programme.html      ← Individual programme page
 │
 ├── _includes/              ← Reusable HTML snippets — DO NOT EDIT
-│   ├── navbar.html
+│   ├── navbar.html         ← Draws the menu in _data/menu.json
+│   ├── menu-rows.html      ← Reads _data/menu.json for the menu, footer and api/site.json
 │   ├── footer.html
 │   └── social-links.html   ← Social media pills (used everywhere)
 │

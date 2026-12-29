@@ -20,13 +20,15 @@
       <div class="footer-links">
         <h4>Explore</h4>
         <ul>
-          <li><a href="{{ '/about/' | relative_url }}">About GBM</a></li>
-          <li><a href="{{ '/assemblies/' | relative_url }}">Our Assemblies</a></li>
-          <li><a href="{{ '/fellowships/' | relative_url }}">Fellowships</a></li>
-          <li><a href="{{ '/people/' | relative_url }}">Pastors &amp; Leaders</a></li>
-          <li><a href="{{ '/programmes/' | relative_url }}">Programmes</a></li>
-          <li><a href="{{ '/calendar/' | relative_url }}">Church Calendar</a></li>
-          {% if site.posts.size > 0 %}<li><a href="{{ '/blog/' | relative_url }}">Blog</a></li>{% endif %}
+          {%- comment -%} The church's own pages in the main menu (_data/menu.json) {%- endcomment -%}
+          {%- capture rows -%}{% include menu-rows.html %}{%- endcapture -%}
+          {%- assign rows = rows | split: "~~" -%}
+          {%- for row in rows -%}
+          {%- assign part = row | split: "%%" -%}{%- assign cell = part[1] | split: "||" -%}{%- assign first = cell[0] | slice: 0 -%}
+          {%- if first == "/" %}
+          <li><a href="{{ cell[0] | relative_url }}">{{ cell[2] | escape }}</a></li>
+          {%- endif -%}
+          {%- endfor %}
         </ul>
       </div>
 

@@ -81,11 +81,11 @@
         ]}
       ]},
       settings: { file: '_data/settings.json', title: 'Site settings', icon: '⚙️', intro: 'Contact details, social media, the announcement bar, links to other GBM sites, and the Daily Grace and Hymns of Grace boxes.', fields: [
-        { k: 'church', t: 'group', l: 'Contact details', h: 'Also used by the Hymns of Grace and Daily Grace sites, which pick up changes overnight.', fields: [
+        { k: 'church', t: 'group', l: 'Contact details', h: 'Also used by the Hymns of Grace and Daily Grace sites, which pick up changes within about an hour.', fields: [
           { k: 'address', t: 'textarea', l: 'Address' }, { k: 'email', t: 'text', l: 'Email' }, { k: 'phone', t: 'text', l: 'Phone' },
           { k: 'founded', t: 'text', l: 'Year founded' }
         ]},
-        { k: 'social', t: 'group', l: 'Social media', h: 'Full links. Leave blank to hide. Also used by the Hymns of Grace and Daily Grace sites, which pick up changes overnight.', fields: [
+        { k: 'social', t: 'group', l: 'Social media', h: 'Full links. Leave blank to hide. Also used by the Hymns of Grace and Daily Grace sites, which pick up changes within about an hour.', fields: [
           { k: 'facebook', t: 'url', l: 'Facebook' }, { k: 'instagram', t: 'url', l: 'Instagram' }, { k: 'youtube', t: 'url', l: 'YouTube (also the Watch button)' },
           { k: 'twitter', t: 'url', l: 'X / Twitter' }, { k: 'tiktok', t: 'url', l: 'TikTok' }, { k: 'whatsapp', t: 'url', l: 'WhatsApp' }
         ]},

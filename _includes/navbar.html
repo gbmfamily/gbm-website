@@ -1,10 +1,8 @@
 <!-- ══════════════════════════════════════════
      NAVBAR — shared across every page
-     Three groups: Our Church, Programmes, Resources. Links to
-     other GBM sites come from _data/settings.json (family_sites
-     with show_in_nav: true) and go under Resources, as does the
-     blog once it has a published post. The hymns and Daily Grace
-     sites carry the same menu (their data/site.json → menu).
+     The links are in _data/menu.json, the ONE place to change
+     them: the footer, and the hymns and Daily Grace sites (through
+     /api/site.json), follow it by themselves.
      ══════════════════════════════════════════ -->
 {% assign settings = site.data.settings %}
 {% if settings.announcement.show and settings.announcement.text != "" %}
@@ -18,21 +16,16 @@
 </div>
 {% endif %}
 
-{%- comment -%} One link per line: address || label, ended by %%. "here" marks the page being read. {%- endcomment -%}
-{%- capture gm_church -%}/about/||About GBM%%/people/||Pastors & Leaders%%/assemblies/||Assemblies%%/fellowships/||Fellowships{%- endcapture -%}
-{%- capture gm_prog -%}/programmes/||All programmes%%/calendar/||Church calendar{%- endcapture -%}
-{%- assign gm_blog = site.pages | where: "url", "/blog/" -%}
-{%- capture gm_res -%}{%- for fam in settings.family_sites -%}{%- if fam.show_in_nav -%}{{ fam.url }}||{{ fam.nav_label | default: fam.name }}%%{%- endif -%}{%- endfor -%}{%- if site.posts.size > 0 and gm_blog.size > 0 -%}/blog/||Blog{%- endif -%}{%- endcapture -%}
-{%- assign gm_labels = "Our Church,Programmes,Resources" | split: "," -%}
-{%- capture gm_all -%}{{ gm_church }}~{{ gm_prog }}~{{ gm_res }}{%- endcapture -%}
-{%- assign gm_groups = gm_all | split: "~" -%}
+{%- capture gm_all -%}{% include menu-rows.html %}{%- endcapture -%}
+{%- assign gm_rows = gm_all | split: "~~" -%}
+{%- assign gm_n = 0 -%}
 {%- capture gm_wide -%}{%- endcapture -%}{%- capture gm_phone -%}{%- endcapture -%}
-{%- for group in gm_groups -%}
+{%- for group in site.data.menu.groups -%}
   {%- assign gm_on = false -%}
   {%- capture gm_items -%}
-    {%- assign rows = group | split: "%%" -%}
-    {%- for row in rows -%}
-      {%- assign cell = row | split: "||" -%}
+    {%- for row in gm_rows -%}
+      {%- assign part = row | split: "%%" -%}{%- if part[0] != group.label -%}{%- continue -%}{%- endif -%}
+      {%- assign cell = part[1] | split: "||" -%}
       {%- assign first = cell[0] | slice: 0 -%}
       {%- if first == "/" -%}
         {%- assign here = false -%}{%- if page.url contains cell[0] -%}{%- assign here = true -%}{%- assign gm_on = true -%}{%- endif -%}
@@ -43,9 +36,9 @@
     {%- endfor -%}
   {%- endcapture -%}
   {%- if gm_items != "" -%}
-    {%- assign label = gm_labels[forloop.index0] -%}
+    {%- assign label = group.label | escape -%}{%- assign gm_n = gm_n | plus: 1 -%}
     {%- capture gm_wide -%}{{ gm_wide }}
-      <li class="gm-group"><button type="button" class="gm-btn{% if gm_on %} is-on{% endif %}" aria-expanded="false" aria-controls="gm-{{ forloop.index }}">{{ label }}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4"/></svg></button><ul class="gm-drop" id="gm-{{ forloop.index }}">{{ gm_items }}</ul></li>{%- endcapture -%}
+      <li class="gm-group"><button type="button" class="gm-btn{% if gm_on %} is-on{% endif %}" aria-expanded="false" aria-controls="gm-{{ gm_n }}">{{ label }}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4"/></svg></button><ul class="gm-drop" id="gm-{{ gm_n }}">{{ gm_items }}</ul></li>{%- endcapture -%}
     {%- capture gm_phone -%}{{ gm_phone }}
     <p>{{ label }}</p><ul>{{ gm_items }}</ul>{%- endcapture -%}
   {%- endif -%}
@@ -60,7 +53,7 @@
     </a>
 
     <div class="gm"><ul class="gm-list">{{ gm_wide }}
-      <li><a href="{{ '/about/#contact' | relative_url }}" class="gm-cta">Visit Us</a></li>
+      <li><a href="{{ site.data.menu.visit.url | relative_url }}" class="gm-cta">{{ site.data.menu.visit.label | escape }}</a></li>
     </ul></div>
 
     <button type="button" class="gm-toggle" aria-label="Menu" aria-expanded="false" aria-controls="gm-sheet"><span></span><span></span><span></span></button>
@@ -68,6 +61,6 @@
   </div>
 
   <div class="gm-sheet" id="gm-sheet" hidden>{{ gm_phone }}
-    <a href="{{ '/about/#contact' | relative_url }}" class="gm-cta">Visit Us</a>
+    <a href="{{ site.data.menu.visit.url | relative_url }}" class="gm-cta">{{ site.data.menu.visit.label | escape }}</a>
   </div>
 </nav>

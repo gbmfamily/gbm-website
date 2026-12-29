@@ -30,7 +30,7 @@ git tag v1.0.1
 
 ## Blog
 - Posts are `_posts/<date>-<slug>.md`, shown at `/blog/<slug>/` (index `/blog/`). `published: false` marks a draft; Jekyll then leaves it out of the pages, `sitemap.xml` and `feed.xml`. A file **without** that line is live, so always write it on a new draft. The repository is public, so drafts can be read on GitHub.
-- The menu and footer links, the feed link and the indexing of `/blog/` all wait for `site.posts.size > 0`.
+- The Blog link in `_data/menu.json` (`only_with_posts`), the feed link and the indexing of `/blog/` all wait for `site.posts.size > 0`.
 - Fields: `title`, `description`, `topic`, `by` (a slug from `_people/`), `image`, `image_alt`, `links` (`label`, `url`, `note`), `date` (set on publishing), `slug` (only if the address differs from the file name).
 - `admin/post-preview.js` repeats the markup of `_layouts/post.html` for the console's Preview. Change both together.
 - An update cannot take away a content file by itself: the console leaves "Remove" unticked for anything in `_posts/`, so tell the owner to tick it.

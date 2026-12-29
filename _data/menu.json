@@ -1,0 +1,28 @@
+{
+  "groups": [
+    {
+      "label": "Our Church",
+      "links": [
+        { "label": "About GBM", "url": "/about/" },
+        { "label": "Pastors & Leaders", "url": "/people/" },
+        { "label": "Assemblies", "url": "/assemblies/", "footer": "Our Assemblies" },
+        { "label": "Fellowships", "url": "/fellowships/" }
+      ]
+    },
+    {
+      "label": "Programmes",
+      "links": [
+        { "label": "All programmes", "url": "/programmes/", "footer": "Programmes" },
+        { "label": "Church calendar", "url": "/calendar/", "footer": "Church Calendar" }
+      ]
+    },
+    {
+      "label": "Resources",
+      "links": [
+        { "family_sites": true },
+        { "label": "Blog", "url": "/blog/", "only_with_posts": true }
+      ]
+    }
+  ],
+  "visit": { "label": "Visit Us", "url": "/about/#contact" }
+}

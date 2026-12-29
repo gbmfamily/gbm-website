@@ -1,0 +1,15 @@
+{%- comment -%}
+  Reads _data/menu.json, the ONE place the main menu is kept, for everything that shows it:
+  navbar.html, footer.html and api/site.json (which the hymns and Daily Grace sites read).
+  Writes one row per link: group%%address||label||footer label, rows ended by ~~.
+  { "family_sites": true } stands for the GBM sites in _data/settings.json with show_in_nav: true.
+  "only_with_posts": true hides a link until the blog has a published post.
+{%- endcomment -%}
+{%- for group in site.data.menu.groups -%}
+  {%- for link in group.links -%}
+    {%- if link.family_sites -%}
+      {%- for fam in site.data.settings.family_sites -%}{%- if fam.show_in_nav -%}{{ group.label }}%%{{ fam.url }}||{{ fam.nav_label | default: fam.name }}||{{ fam.name }}~~{%- endif -%}{%- endfor -%}
+    {%- elsif link.only_with_posts and site.posts.size == 0 -%}
+    {%- else -%}{{ group.label }}%%{{ link.url }}||{{ link.label }}||{{ link.footer | default: link.label }}~~{%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}

@@ -22,6 +22,10 @@ That is one of the reasons we have put our hymnal online. *Hymns of Grace* is th
 
 Every hymn is there in Yoruba, and almost all of them are in English too. You can show one language or both together, with the verses matched.
 
+![Hymn 348 on a phone, with verse 1 in Yoruba and then in English](/assets/img/blog/hymn-both-languages.jpg)
+
+*Choose Yorùbá, Both or English at the top of any hymn. A− and A+ change the size of the words.*
+
 This is a small thing that can mean a lot in a family. A grandmother can sing *Ọrẹ wo l'a ni bi Jesu* while her grandchild sings [What a Friend we have in Jesus](https://hymns.gbmfamily.org/hymns/486/), and they can both follow on the same phone. If you grew up singing in only one of the two languages, it is also a good way to discover what the other one says.
 
 ## Finding the hymn you want
@@ -35,9 +39,17 @@ You can look for a hymn in the way that suits you:
 
 There is also a hymn of the day on the front page. If you do not know where to start, start there.
 
+![Searching the hymnal for the words my richest gain I count but loss, which finds hymn 348](/assets/img/blog/hymn-search.jpg)
+
+*Type any line you remember. Here, a line from the middle of a verse finds hymn 348.*
+
 ## In church, and where there is no network
 
 Open any hymn and tap **Service mode**. The words become large, one verse shows at a time, the refrain comes back after every verse, and the screen stays awake while you sing.
+
+![Hymn 348 in Service mode, with verse 1 in large words on a dark screen](/assets/img/blog/hymn-service-mode.jpg)
+
+*Service mode, opened with the red button on the hymn page.*
 
 You can also save all the hymns on your phone in one download. After that they open without internet, which helps when the network in the building is poor. You do not need an app store. The [steps are here](https://hymns.gbmfamily.org/app/).
 

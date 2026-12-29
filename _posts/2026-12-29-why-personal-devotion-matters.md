@@ -107,6 +107,20 @@ Not every devotional is equally helpful. Before you settle on one, ask:
 
 If you are looking for one, *Daily Grace* is the devotional written by Grace Bible Mission. Each day has a Bible reading, a key verse, a short explanation and a prayer. It is available in print, and if you cannot get the printed copy, you can [read it online](https://dailygrace.gbmfamily.org) in English or Yoruba, free of charge.
 
-If you would rather not use a devotional, that is fine too. A simple Bible reading plan will take you through Scripture a little at a time. What matters is that you are hearing from God in His word and answering Him in prayer.
+![The Daily Grace page for 14 January 2027 on a phone, titled Draw near to God in humility](/assets/img/blog/daily-grace-day.jpg)
+
+*Each day opens with its topic and key verse. The buttons at the top change the language and the size of the words.*
+
+![The same Daily Grace page further down, showing the Bible reading James 4:1–10 and the explanation](/assets/img/blog/daily-grace-reading.jpg)
+
+*Tap “Today’s reading” and the Bible passage opens on the same page. The explanation follows below it.*
+
+If you would rather not use a devotional, that is fine too. A simple Bible reading plan will take you through Scripture a little at a time. There is [one on the Daily Grace site](https://dailygrace.gbmfamily.org/bible-in-one-year/) that covers the whole Bible in a year.
+
+![The Bible in One Year plan on a phone, with a circle to tick beside each day’s chapters](/assets/img/blog/daily-grace-bible-plan.jpg)
+
+*The Bible in One Year plan. Tap a reading to open it, and tick it when you finish.*
+
+What matters is that you are hearing from God in His word and answering Him in prayer.
 
 So start small, and start where you are. Tomorrow morning, before the noise begins, open the reading for the day and tell God one honest thing. He will be there.

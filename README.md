@@ -444,7 +444,7 @@ gbm-website/
 │
 ├── _people/                ← One .md file per pastor, leader or officer (/people/<slug>/)
 │
-├── _posts/                 ← Announcements (date-named, e.g. 2026-09-01-title.md)
+├── _posts/                 ← Blog posts (Console → Blog). `published: false` = draft
 │
 ├── _data/
 │   ├── settings.json       ← Contact, social, announcement, family sites, hymns box

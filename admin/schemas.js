@@ -195,6 +195,26 @@
         ],
         blank: function (name) { return { name: name, status: 'active' }; }
       },
+      posts: { dir: '_posts', title: 'Blog', icon: '✍️', item: 'post', nameKey: 'title', url: '/blog/{slug}/',
+        intro: 'Articles that help people grow. Every new post starts as a draft: it is not on the website until you open it and press "Publish this post". The Blog link appears on the website once the first post is published.',
+        bodyLabel: 'The post', fields: [
+          { k: 'title', t: 'text', l: 'Title', req: true },
+          { k: 'description', t: 'textarea', l: 'Short summary', h: 'One or two sentences. Shown under the title, on the blog page, in Google and when the post is shared on WhatsApp. About 150 letters is ideal.' },
+          { k: 'topic', t: 'suggest', l: 'Topic', h: 'One or two words. Posts on the same topic are suggested to each other\'s readers.', suggest: ['Devotion', 'Worship', 'Prayer', 'The Bible', 'Discipleship', 'Family', 'Everyday life'], more: function () { return console_().postTopics || []; } },
+          { k: 'by', t: 'person', l: 'Written by', none: 'Grace Bible Mission (no name shown)' },
+          { k: 'image', t: 'image', l: 'Cover picture (optional)', h: 'A wide picture, about 1200 × 630. Also used when the post is shared.' },
+          { k: 'image_alt', t: 'text', l: 'What the cover picture shows', h: 'For people who cannot see it, e.g. The choir singing on a Sunday morning.', show: function (o) { return !!o.image; } }
+        ],
+        moreFields: [
+          { k: 'links', t: 'repeat', l: 'Helpful links at the end (optional)', item: 'Link', h: 'Shown under "If you would like some help". One or two is enough.',
+            title: function (it, i) { return it && (it.label || it.url) || 'Link ' + (i + 1); },
+            fields: [ { k: 'label', t: 'text', l: 'Name' }, { k: 'url', t: 'url', l: 'Address' }, { k: 'note', t: 'text', l: 'How it helps' } ] },
+          { k: 'date', t: 'date', l: 'Date shown on the post', h: 'Leave empty: it becomes the day you publish. Choosing a later day does not hold the post back.' },
+          { k: 'slug', t: 'slug', l: 'Address on the website', h: 'Small letters, numbers and hyphens. It cannot be changed once the post has been published, so that shared links keep working.' }
+        ],
+        // "published: false" is what keeps a draft off the website
+        blank: function (name) { return { title: name, published: false }; }
+      },
       programmes: { dir: '_programmes', title: 'Programmes', icon: '🎉', item: 'programme', nameKey: 'title', url: '/programmes/{slug}/',
         intro: 'Special programmes and conferences. Featured and major programmes leave the home page by themselves once they have passed. Each one appears on the church calendar and in the calendars people subscribe to. Newest first.',
         bodyLabel: 'Description', fields: [

@@ -1858,7 +1858,6 @@ a:hover > * > .card-link, a:hover .card-link { letter-spacing: 0.1em; }
 }
 .fellowship-card-banner.banner-contain { background: #fff7ef; }
 .fellowship-card-banner.banner-contain img { object-fit: contain; padding: 16px; }
-.post-body { max-width: 760px; } .post-body p { color: var(--text-light); line-height: 1.8; }
 
 /* Hymns of Grace widget (home page) */
 .hymns-section { background: linear-gradient(180deg, #fff 0%, #fbf7f2 100%); }
@@ -2434,3 +2433,76 @@ a.pcard:hover .pcard-go span { transform: translateX(4px); }
 @media (max-width: 560px) { .dg-section .section-header-row .btn { display: none; } .dg-main .btn { width: 100%; justify-content: center; padding-left: 14px; padding-right: 14px; text-align: center; } }
 
 .nav-brand { flex-shrink: 0; }
+
+/* ── Blog (/blog/ and posts; the console preview uses these too) ── */
+.post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 28px; }
+@media (min-width: 681px) { .post-grid-even { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); } }
+.post-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--white); color: var(--text); border: 1px solid rgba(13,27,42,0.06); border-radius: 18px; box-shadow: var(--shadow-soft); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.post-card:hover { color: var(--text); transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.post-card-cover { display: block; aspect-ratio: 40 / 21; overflow: hidden; background: var(--navy-grad); }
+.post-card-cover img { width: 100%; height: 100%; object-fit: cover; }
+.post-card-cover.is-plain { aspect-ratio: auto; height: 6px; background: linear-gradient(90deg, var(--passion-red) 0 60%, var(--depth-blue-light) 60% 85%, var(--harvest-green) 85% 100%); }
+.post-card-body { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 24px 26px 26px; }
+.post-card-meta { font-size: 0.84rem; color: var(--text-light); }
+.post-card-meta b { font-weight: 600; color: var(--passion-red-dark); }
+.post-card-title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--dark-blue); overflow-wrap: break-word; }
+.post-card-text { color: var(--text-light); line-height: 1.65; margin-bottom: 6px; }
+.blog-empty { max-width: 560px; font-size: 1.05rem; color: var(--text-light); }
+@media (min-width: 860px) {
+  .post-card-lead { grid-column: 1 / -1; flex-direction: row; }
+  .post-card-lead .post-card-cover { width: 54%; flex-shrink: 0; }
+  .post-card-lead .post-card-cover.is-plain { width: 6px; height: auto; background: var(--passion-red); }
+  .post-card-lead .post-card-body { justify-content: center; padding: 40px 44px; }
+  .post-card-lead .post-card-title { font-size: 2.3rem; }
+  .post-card-lead .card-link { margin-top: 0; }
+}
+
+.post-hero .container { max-width: 808px; }
+.post-hero h1 { text-wrap: balance; text-transform: none; font-size: clamp(2.2rem, 5vw, 3.3rem); overflow-wrap: break-word; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 22px; font-size: 0.92rem; color: rgba(255,255,255,0.72); }
+.post-meta a { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+.post-wrap { max-width: 808px; margin: 0 auto; padding: 48px 24px 72px; }
+.post-cover { margin: 0 0 40px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-soft); }
+.post-cover img { width: 100%; }
+.article-body { max-width: 680px; font-size: 1.1rem; line-height: 1.8; color: #2c3648; overflow-wrap: break-word; }
+.article-body > * { margin: 0 0 1.35em; }
+.article-body > :last-child { margin-bottom: 0; }
+.article-body h2 { margin: 1.7em 0 0.55em; font-size: 1.9rem; text-transform: none; letter-spacing: 0; }
+.article-body h3 { margin: 1.5em 0 0.5em; font-size: 1.45rem; letter-spacing: 0; }
+.article-body a { color: var(--depth-blue); text-decoration: underline; text-decoration-color: rgba(0,53,128,0.35); text-underline-offset: 3px; }
+.article-body a:hover { color: var(--passion-red-dark); text-decoration-color: currentColor; }
+.article-body ul, .article-body ol { padding-left: 1.4em; }
+.article-body ul { list-style: disc; }
+.article-body li { margin-bottom: 0.55em; padding-left: 0.2em; }
+.article-body li::marker { color: var(--passion-red); font-weight: 600; }
+.article-body img { border-radius: 14px; }
+.article-body hr { border: 0; height: 1px; background: var(--light-gray); margin: 2.4em 0; }
+/* Scripture and hymn verses: the last paragraph of a quote is where it comes from */
+.article-body blockquote { margin: 1.8em 0; padding: 22px 26px; background: var(--off-white); border-radius: 14px; color: var(--dark-blue); font-size: 1.12rem; line-height: 1.7; }
+.article-body blockquote p { margin: 0; }
+.article-body blockquote p + p { margin-top: 0.7em; }
+.article-body blockquote p:last-child:not(:first-child) { font-size: 0.92rem; font-weight: 600; color: var(--passion-red-dark); }
+.post-links { max-width: 680px; margin-top: 52px; padding-top: 30px; border-top: 1px solid var(--light-gray); }
+.post-links h2 { font-size: 1.45rem; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
+.post-links li + li { border-top: 1px solid var(--light-gray); }
+.post-links li a { display: block; padding: 13px 0; color: var(--text); }
+.post-links li strong { display: block; font-weight: 600; color: var(--depth-blue); }
+.post-links li a:hover strong { color: var(--passion-red-dark); }
+.post-links li span { display: block; margin-top: 2px; font-size: 0.95rem; color: var(--text-light); }
+.post-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 680px; margin-top: 40px; font-size: 0.95rem; color: var(--text-light); }
+.post-share span { margin-right: 6px; }
+.post-share a, .post-share button { font: inherit; font-weight: 600; padding: 9px 16px; border: 1px solid rgba(0,53,128,0.22); border-radius: 8px; background: var(--white); color: var(--depth-blue); cursor: pointer; transition: border-color .25s; }
+.post-share a:hover, .post-share button:hover { border-color: var(--depth-blue); }
+@media (max-width: 680px) {
+  .post-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .post-card-body { padding: 20px 22px 24px; }
+  .post-hero { padding: 64px 0 44px; }
+  .post-wrap { padding: 28px 24px 56px; }
+  .post-cover { margin-bottom: 30px; border-radius: 14px; }
+  .article-body { font-size: 1.05rem; line-height: 1.75; }
+  .article-body h2 { font-size: 1.65rem; }
+  .article-body blockquote { padding: 18px 20px; font-size: 1.06rem; }
+  .post-share span { width: 100%; }
+  .post-more .section-header-row .btn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .post-card { transition: none; } }

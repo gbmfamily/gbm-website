@@ -14,6 +14,8 @@
 {%- assign image = "/assets/img/share.jpg" -%}
 {%- assign image_alt = "Grace Bible Mission. Preach, Teach, Disciple" -%}
 {%- assign crumb = "" -%}{%- assign crumb_url = "" -%}
+{%- assign noindex = page.noindex -%}
+{%- if page.url == "/blog/" and site.posts.size == 0 -%}{%- assign noindex = true -%}{%- endif -%}
 
 {%- if kind == "assemblies" -%}
   {%- assign crumb = "Our Assemblies" -%}{%- assign crumb_url = "/assemblies/" -%}
@@ -52,6 +54,10 @@
   {%- if p.primary and p.primary != "" -%}{%- capture t -%}{{ pname }}, {{ p.primary }}{%- endcapture -%}{%- endif -%}
   {%- unless desc -%}{%- capture desc -%}{{ t }}{% if p.assembly %}, {{ p.assembly.name }}{% endif %}, Grace Bible Mission. {{ page.summary }}{%- endcapture -%}{%- endunless -%}
 {%- elsif kind == "posts" -%}
+  {%- assign crumb = "Blog" -%}{%- assign crumb_url = "/blog/" -%}
+  {%- if page.image and page.image != "" -%}{%- assign image = page.image -%}{%- assign image_alt = page.image_alt | default: page.title -%}{%- endif -%}
+  {%- assign day = page.date | date: "%Y-%m-%d" -%}{%- assign changed = site.data.seo_build.docs[page.path] | default: day -%}{%- if changed < day -%}{%- assign changed = day -%}{%- endif -%}
+  {%- assign writer = nil -%}{%- if page.by and page.by != "" -%}{%- assign writer = site.data.people_build.people[page.by] -%}{%- endif -%}
   {%- unless desc -%}{%- assign desc = page.content | markdownify | strip_html | strip -%}{%- endunless -%}
 {%- endif -%}
 
@@ -59,7 +65,7 @@
 {%- if page.url == "/" or page.url == "/index.html" -%}{%- assign full = t -%}{%- else -%}{%- capture full -%}{{ t }} | {{ site.title }}{%- endcapture -%}{%- endif -%}
 <title>{{ full | escape_once }}</title>
   <meta name="description" content="{{ desc | escape_once }}" />
-  {% if page.noindex %}<meta name="robots" content="noindex, follow" />{% else %}<link rel="canonical" href="{{ url }}" />
+  {% if noindex %}<meta name="robots" content="noindex, follow" />{% else %}<link rel="canonical" href="{{ url }}" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />{% endif %}
   <meta property="og:type" content="{% if kind == 'posts' %}article{% else %}website{% endif %}" />
   <meta property="og:site_name" content="{{ site.title }}" />
@@ -71,8 +77,10 @@
   {% if image == "/assets/img/share.jpg" %}<meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   {% endif %}<meta property="og:image:alt" content="{{ image_alt | escape_once }}" />
-  <meta name="twitter:card" content="summary_large_image" />
-{% unless page.noindex %}  <script type="application/ld+json">
+  {% if kind == "posts" %}<meta property="article:published_time" content="{{ day }}" />
+  <meta property="article:modified_time" content="{{ changed }}" />
+  {% endif %}<meta name="twitter:card" content="summary_large_image" />
+{% unless noindex %}  <script type="application/ld+json">
   {"@context": "https://schema.org", "@graph": [
     {"@type": "Organization", "@id": {{ org_id | jsonify }}, "name": {{ site.title | jsonify }}, "alternateName": "GBM", "url": {{ "/" | absolute_url | jsonify }},
      "logo": {{ "/assets/img/logo-512.jpg" | absolute_url | jsonify }}, "foundingDate": {{ settings.church.founded | jsonify }}, "email": {{ settings.church.email | jsonify }},
@@ -100,7 +108,7 @@
     {%- elsif kind == "people" -%},
     {"@type": "Person", "@id": {{ url | append: "#person" | jsonify }}, "name": {{ page.name | jsonify }}, {% if page.honorific and page.honorific != "" %}"honorificPrefix": {{ page.honorific | jsonify }}, {% endif %}{% if p.status == "active" and p.primary and p.primary != "" %}"jobTitle": {{ p.primary | jsonify }}, {% endif %}{% if p.photo and p.photo != "" %}"image": {{ p.photo | absolute_url | jsonify }}, {% endif %}"url": {{ url | jsonify }}, "affiliation": {"@id": {{ org_id | jsonify }}}}
     {%- elsif kind == "posts" -%},
-    {"@type": "Article", "headline": {{ page.title | jsonify }}, "datePublished": {{ page.date | date_to_xmlschema | jsonify }}, "url": {{ url | jsonify }}, "image": {{ image | absolute_url | jsonify }}, "author": {"@id": {{ org_id | jsonify }}}, "publisher": {"@id": {{ org_id | jsonify }}}}
+    {"@type": "Article", "@id": {{ url | append: "#article" | jsonify }}, "headline": {{ page.title | jsonify }}, "description": {{ desc | jsonify }}, "datePublished": {{ day | jsonify }}, "dateModified": {{ changed | jsonify }}, "url": {{ url | jsonify }}, "mainEntityOfPage": {{ url | jsonify }}, "image": {{ image | absolute_url | jsonify }}, "inLanguage": "en", {% if page.topic and page.topic != "" %}"articleSection": {{ page.topic | jsonify }}, {% endif %}"author": {% if writer %}{"@type": "Person", "name": {{ writer.display | jsonify }}, "url": {{ page.by | prepend: "/people/" | append: "/" | absolute_url | jsonify }}}{% else %}{"@id": {{ org_id | jsonify }}}{% endif %}, "publisher": {"@id": {{ org_id | jsonify }}}}
     {%- endif -%}
   ]}
   </script>{% endunless %}

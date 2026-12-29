@@ -1,8 +1,75 @@
 ---
-layout: page
+layout: default
 ---
-<section class="section">
-  <div class="container post-body">
-    {{ content }}
+{%- comment -%}
+  BLOG POST: generated from _posts/<date>-<slug>.md, written in the console (Blog).
+  A draft has "published: false": Jekyll then leaves it out of the whole website.
+  admin/post-preview.html shows the same markup for the console's Preview;
+  keep the two in step.
+{%- endcomment -%}
+{%- assign mins = content | strip_html | number_of_words | plus: 199 | divided_by: 200 -%}
+{%- if mins < 1 -%}{%- assign mins = 1 -%}{%- endif -%}
+{%- assign writer = nil -%}{%- if page.by and page.by != "" -%}{%- assign writer = site.data.people_build.people[page.by] -%}{%- endif -%}
+{%- assign share_url = page.url | absolute_url -%}
+<article class="post">
+  <header class="page-hero post-hero">
+    <div class="container">
+      <a href="{{ '/blog/' | relative_url }}" class="back-link">← Blog</a>
+      {% if page.topic and page.topic != "" %}<span class="eyebrow">{{ page.topic | escape }}</span>{% endif %}
+      <h1>{{ page.title | escape }}</h1>
+      {% if page.description and page.description != "" %}<p class="page-subtitle">{{ page.description | escape }}</p>{% endif %}
+      <p class="post-meta">{% if writer %}<a href="{{ page.by | prepend: '/people/' | append: '/' | relative_url }}">{{ writer.display }}</a>{% else %}<span>{{ site.title }}</span>{% endif %}<time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%-d %B %Y" }}</time><span>{{ mins }} min read</span></p>
+    </div>
+  </header>
+
+  <div class="post-wrap">
+    {% if page.image and page.image != "" %}<figure class="post-cover"><img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: '' | escape }}" /></figure>{% endif %}
+
+    <div class="article-body">
+      {{ content }}
+    </div>
+
+    {% if page.links and page.links.size > 0 %}
+    <aside class="post-links" aria-labelledby="post-links-h">
+      <h2 id="post-links-h">If you would like some help</h2>
+      <ul>
+        {% for l in page.links %}{% if l.url and l.url != "" %}
+        <li><a href="{{ l.url }}"{% if l.url contains "://" %} target="_blank" rel="noopener"{% endif %}><strong>{{ l.label | default: l.url | escape }}</strong>{% if l.note and l.note != "" %}<span>{{ l.note | escape }}</span>{% endif %}</a></li>
+        {% endif %}{% endfor %}
+      </ul>
+    </aside>
+    {% endif %}
+
+    <div class="post-share">
+      <span>Know someone this could help?</span>
+      <a href="https://wa.me/?text={{ page.title | append: ' ' | append: share_url | url_encode }}" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" target="_blank" rel="noopener">Facebook</a>
+      <button type="button" data-copy-link="{{ share_url }}" hidden>Copy link</button>
+    </div>
+  </div>
+</article>
+
+{%- comment -%} Read next: same topic first, then the newest others, three at most {%- endcomment -%}
+{%- assign more = "" | split: "" -%}
+{%- if page.topic and page.topic != "" -%}{%- for p in site.posts -%}{%- if p.url != page.url and p.topic == page.topic and more.size < 3 -%}{%- assign more = more | push: p -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+{%- for p in site.posts -%}{%- if p.url != page.url and more.size < 3 -%}{%- unless more contains p -%}{%- assign more = more | push: p -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+{% if more.size > 0 %}
+<section class="section section-alt post-more">
+  <div class="container">
+    <div class="section-header-row"><div><h2>Read next</h2></div><a href="{{ '/blog/' | relative_url }}" class="btn btn-ghost">All posts →</a></div>
+    <div class="post-grid">{% for p in more %}{% include post-card.html post=p %}{% endfor %}</div>
   </div>
 </section>
+{% endif %}
+<script>
+(function () {
+  var b = document.querySelector('[data-copy-link]');
+  if (!b || !navigator.clipboard) return;
+  b.hidden = false;
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(b.getAttribute('data-copy-link')).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 2000);
+    });
+  });
+})();
+</script>

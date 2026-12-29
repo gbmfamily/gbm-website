@@ -252,7 +252,7 @@
     return out;
   }
   function usedImages() { var s = JSON.stringify(work); return Object.keys(uploads).filter(function (p) { return s.indexOf('/' + p) !== -1; }); }
-  function changed() { saveDraft(); updateBar(); }
+  function changed() { saveDraft(); updateBar(); if (refreshPost) refreshPost(); }
 
   // ── Publish: blobs → tree → commit → move branch ───────────
   function publish(message) {
@@ -325,6 +325,7 @@
   var NAV = [
     { group: 'Overview', items: [{ page: 'home', label: 'Home', icon: '📋' }] },
     { group: 'Pages', items: [{ page: 'data:home' }, { page: 'data:about' }] },
+    { group: 'Blog', items: [{ page: 'col:posts' }] },
     { group: 'Programmes', items: [{ page: 'data:weekly_schedule' }, { page: 'col:programmes' }, { page: 'data:calendar' }] },
     { group: 'Church', items: [{ page: 'col:assemblies' }, { page: 'col:fellowships' }, { page: 'data:leadership' }, { page: 'col:people' }] },
     { group: 'Website', items: [{ page: 'data:settings' }, { page: 'photos', label: 'Photos', icon: '🖼️' }, { page: 'updates', label: 'Updates', icon: '⬆️' }] }
@@ -340,19 +341,21 @@
   var bar = null;
   function updateBar() {
     if (!bar) return;
-    var n = changes().length;
-    bar.querySelector('.count').textContent = n ? n + ' unpublished change' + (n === 1 ? '' : 's') : 'All changes published';
+    var list = changes(), n = list.length, quiet = onlyDrafts(list);
+    bar.querySelector('.count').textContent = n ? n + (quiet ? ' unsaved draft change' : ' unpublished change') + (n === 1 ? '' : 's') : 'All changes published';
+    bar.querySelector('.publish').textContent = quiet ? 'Save draft' : 'Publish';
     bar.querySelector('.publish').disabled = !n;
     bar.classList.toggle('dirty', !!n);
   }
 
   function render() {
+    refreshPost = null;
     app.innerHTML = '';
     var rc = repoCfg();
     bar = h('div', { class: 'pubbar' },
       h('span', { class: 'count' }),
       h('button', { class: 'btn ghost small', onclick: function () { go('home'); }, text: 'Review' }),
-      h('button', { class: 'btn primary publish', onclick: openPublish, text: 'Publish' }));
+      h('button', { class: 'btn primary publish', onclick: function () { openPublish(); }, text: 'Publish' }));
     var side = h('nav', { class: 'side', 'aria-label': 'Console sections' },
       h('div', { class: 'brand' }, h('img', { src: '../assets/img/logo.jpeg', alt: '' }), h('div', {}, h('strong', { text: 'GBM Console' }), h('span', { text: rc.owner + '/' + rc.repo }))),
       NAV.map(function (g) {
@@ -389,7 +392,7 @@
     var cards = h('div', { class: 'tiles' });
     NAV.slice(1).forEach(function (g) { g.items.forEach(function (it) {
       var i = navInfo(it), parts = i.page.split(':'), sub = '';
-      if (parts[0] === 'col') sub = Object.keys(work.col[parts[1]]).length + ' pages';
+      if (parts[0] === 'col') sub = parts[1] === 'posts' ? postCounts() : Object.keys(work.col[parts[1]]).length + ' pages';
       if (i.page === 'photos') sub = images.length + ' photos';
       if (i.page === 'updates') sub = 'Version ' + siteVersion.version;
       cards.appendChild(h('button', { class: 'tile', onclick: function () { go(i.page); } }, h('span', { class: 'ico big', text: i.icon }), h('strong', { text: i.label }), sub ? h('span', { class: 'muted', text: sub }) : null));
@@ -398,10 +401,10 @@
     var box = h('section', { class: 'panel' }, h('h2', { text: list.length ? 'Waiting to be published' : 'Everything is published' }));
     if (list.length) {
       box.appendChild(h('ul', { class: 'changes' }, list.map(function (x) {
-        return h('li', {}, h('span', { class: 'tag ' + x.kind, text: { edit: 'Edited', new: 'New', delete: 'Deleted', upload: 'Photo' }[x.kind] }), x.label,
+        return h('li', {}, h('span', { class: 'tag ' + x.kind, text: { edit: 'Edited', new: 'New', delete: 'Deleted', upload: 'Photo' }[x.kind] }), x.label, effectTag(x),
           x.kind !== 'upload' ? h('button', { class: 'linkish', onclick: function () { undo(x); }, text: 'Undo' }) : null);
       })));
-      box.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: openPublish, text: 'Publish ' + list.length + ' change' + (list.length === 1 ? '' : 's') })));
+      box.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: function () { openPublish(); }, text: onlyDrafts(list) ? 'Save drafts' : 'Publish ' + list.length + ' change' + (list.length === 1 ? '' : 's') })));
     } else box.appendChild(h('p', { class: 'muted', text: 'The website matches what is in GitHub. Last publish: commit ' + base.commit.slice(0, 7) + '.' }));
     main.appendChild(box);
     main.appendChild(h('section', { class: 'panel subtle' }, h('h2', { text: 'Good to know' }), h('ul', { class: 'tips' },
@@ -440,20 +443,22 @@
     var paths = Object.keys(items).sort(function (a, b) {
       var A = items[a].front, B = items[b].front;
       if (!!A.headquarters !== !!B.headquarters) return A.headquarters ? -1 : 1;
+      if (c === 'posts') { if (isLive(A) !== isLive(B)) return isLive(A) ? 1 : -1; var da = postDate(a, A), db = postDate(b, B); if (da !== db) return da < db ? 1 : -1; }
       if (c === 'programmes') { var wa = whenSort(A), wb = whenSort(B); if (wa !== wb) return wa < wb ? 1 : -1; }
       return String(A[sc.nameKey] || a).localeCompare(String(B[sc.nameKey] || b));
     });
     var grid = h('div', { class: 'cards' });
     paths.forEach(function (p) {
       var f = items[p].front, status = !orig.col[c][p] ? 'new' : (mdKey(items[p]) !== mdKey(orig.col[c][p]) ? 'edit' : '');
-      var img = f.banner || f.photo || (f.pastor && (f.pastor.photo || (f.pastor.person && (personFront(f.pastor.person) || {}).photo))) || '';
+      var img = f.banner || f.photo || (c === 'posts' && f.image) || (f.pastor && (f.pastor.photo || (f.pastor.person && (personFront(f.pastor.person) || {}).photo))) || '';
       var pm = model ? model.people[slugOf(p)] : null;
       grid.appendChild(h('button', { class: 'card', 'data-search': pm ? pm.search + ' ' + String(f.name || '').toLowerCase() : null, onclick: function () { go('col:' + c, { item: p }); } },
         thumb(img, f[sc.nameKey]),
         h('div', { class: 'card-body' },
           h('strong', { text: f[sc.nameKey] || '(no name)' }),
-          h('span', { class: 'muted small', text: pm ? (pm.primary || (pm.assembly ? 'Worships at ' + pm.assembly.short : 'No position yet')) : f.address || f.tagline || whenText(f) || f.dates || p.split('/').pop() }),
+          h('span', { class: 'muted small', text: pm ? (pm.primary || (pm.assembly ? 'Worships at ' + pm.assembly.short : 'No position yet')) : c === 'posts' ? [f.topic, isLive(f) ? longDate(postDate(p, f)) : ''].filter(Boolean).join(' · ') || 'No topic yet' : f.address || f.tagline || whenText(f) || f.dates || p.split('/').pop() }),
           h('div', { class: 'badges' },
+            c === 'posts' ? postTag(p) : null,
             f.headquarters ? h('span', { class: 'tag ok', text: 'Headquarters' }) : null,
             f.major ? h('span', { class: 'tag major', text: 'Major' }) : null,
             f.featured ? h('span', { class: 'tag ok', text: 'On home page' }) : null,
@@ -484,10 +489,11 @@
 
   function newItem(c) {
     var sc = S.collections[c];
-    var name = prompt('Name of the new ' + sc.item + ':');
+    var name = prompt((c === 'posts' ? 'Title of the new ' : 'Name of the new ') + sc.item + ':');
     if (!name || !name.trim()) return;
     var slug = slugify(name), path = sc.dir + '/' + slug + '.md', n = 2;
-    while (work.col[c][path] || orig.col[c][path] || base.entries[path]) { path = sc.dir + '/' + slug + '-' + n + '.md'; n++; }
+    if (c === 'posts') path = newPostPath(slug);
+    else while (work.col[c][path] || orig.col[c][path] || base.entries[path]) { path = sc.dir + '/' + slug + '-' + n + '.md'; n++; }
     work.col[c][path] = { front: sc.blank(name.trim()), body: '' };
     changed();
     go('col:' + c, { item: path });
@@ -496,9 +502,9 @@
   function pageItem(main, c, p) {
     var sc = S.collections[c], item = work.col[c][p];
     if (!item) { go('col:' + c); return; }
-    var slug = p.split('/').pop().replace(/\.md$/, '');
-    main.appendChild(h('button', { class: 'linkish back', onclick: function () { go('col:' + c); }, text: '← All ' + sc.title.toLowerCase() }));
-    main.appendChild(pageHead(item.front[sc.nameKey] || '(no name)', p, orig.col[c][p] ? viewLink(sc.url.replace('{slug}', slug)) : null));
+    var slug = c === 'posts' ? postSlug(p, item.front) : p.split('/').pop().replace(/\.md$/, '');
+    main.appendChild(h('button', { class: 'linkish back', onclick: function () { go('col:' + c); }, text: c === 'posts' ? '← All posts' : '← All ' + sc.title.toLowerCase() }));
+    main.appendChild(pageHead(item.front[sc.nameKey] || '(no name)', p, orig.col[c][p] && (c !== 'posts' || isLive(orig.col[c][p].front)) ? viewLink(sc.url.replace('{slug}', slug)) : null));
     var form = h('div', { class: 'form' });
     var cut = c === 'programmes' && CalCore ? sc.fields.map(function (f) { return f.k; }).indexOf('banner') : -1;
     if (cut > 0) {
@@ -506,16 +512,18 @@
       form.appendChild(calendarPreview(item, p));
       fields(form, sc.fields.slice(cut), item.front);
     } else fields(form, sc.fields, item.front);
+    if (c === 'posts') main.appendChild(postPanel(item, p));
     if (c === 'people') main.appendChild(personPanel(slug));
     if (c === 'assemblies') form.appendChild(assemblyPeoplePanel(slug));
     if (c === 'fellowships') form.appendChild(fellowshipPeoplePanel(slug));
     form.appendChild(h('div', { class: 'field' }, h('label', { text: sc.bodyLabel }),
-      markdownArea(item.body, function (v) { item.body = v; changed(); }),
-      h('p', { class: 'help', text: 'Leave a blank line between paragraphs. **Two stars** for bold, [text](https://link) for a link.' })));
+      c === 'posts' ? postEditor(item) : markdownArea(item.body, function (v) { item.body = v; changed(); }),
+      h('p', { class: 'help', text: (c === 'posts' ? 'Use the buttons above, or type: ## for a heading, > for a scripture. ' : '') + 'Leave a blank line between paragraphs. **Two stars** for bold, [text](https://link) for a link.' })));
+    if (sc.moreFields) fields(form, sc.moreFields, item.front);
     form.appendChild(h('div', { class: 'danger-zone' },
       h('button', { class: 'btn danger', onclick: function () {
-        var refs = c === 'people' ? PeopleCore.references(slug, peopleInput()) : [];
-        if (!confirm('Delete "' + (item.front[sc.nameKey] || p) + '"? Its page will be removed from the website when you publish.' + (refs.length ? '\n\nThey are also taken off: ' + refs.join(', ') + '.' : ''))) return;
+        var refs = c === 'people' ? PeopleCore.references(slug, peopleInput()).concat(Object.keys(work.col.posts).filter(function (q) { return work.col.posts[q].front.by === slug; }).map(function (q) { return 'the blog post "' + work.col.posts[q].front.title + '"'; })) : [];
+        if (!confirm('Delete "' + (item.front[sc.nameKey] || p) + '"? Its page will be removed from the website when you publish.' + (refs.length ? '\n\nThey are also taken off: ' + refs.join(', ') + '.' : '') + (c === 'posts' && !isLive((orig.col[c][p] || item).front) ? '\n\nThis draft was never on the website. Its words will be gone.' : ''))) return;
         if (c === 'people') unlinkPerson(slug);
         delete work.col[c][p]; changed(); go('col:' + c);
       }, text: 'Delete this ' + sc.item })));
@@ -570,6 +578,7 @@
       else if (f.t === 'html') wrap.appendChild(h('textarea', { id: id, rows: 3, class: 'mono', value: val == null ? '' : String(val), spellcheck: 'false', oninput: function (e) {
         var v = e.target.value.trim(); set(v); e.target.classList.toggle('bad', !!v && !/^<iframe[\s\S]*<\/iframe>$/i.test(v));
       } }));
+      else if (f.t === 'slug') wrap.appendChild(slugField(id, obj));
       else if (f.t === 'image') wrap.appendChild(imageField(id, val, set));
       else if (f.t === 'select') {
         var opts = typeof f.options === 'function' ? f.options() : f.options;
@@ -866,11 +875,156 @@
     Object.keys(work.col.assemblies).forEach(function (p) { var f = work.col.assemblies[p].front; if (f.pastor && f.pastor.person === slug) { delete f.pastor.person; delete f.pastor.since; } });
     Object.keys(work.col.fellowships).forEach(function (p) { var f = work.col.fellowships[p].front; if (Array.isArray(f.leadership)) f.leadership = f.leadership.filter(function (e) { return !e || e.person !== slug; }); });
     if (Array.isArray(work.data.leadership)) work.data.leadership = work.data.leadership.filter(function (e) { return !e || e.person !== slug; });
+    Object.keys(work.col.posts).forEach(function (p) { if (work.col.posts[p].front.by === slug) delete work.col.posts[p].front.by; });
+  }
+
+  // ── Blog ───────────────────────────────────────────────────
+  // A draft has "published: false" in its file, and Jekyll leaves such a file
+  // out of the whole website. Without that line a post is live.
+  var refreshPost = null; // redraws the status box of the open post
+  function isLive(front) { return !!front && front.published !== false; }
+  function postSlug(p, front) { return (front && front.slug) || slugOf(p).replace(/^\d{4}-\d\d-\d\d-/, ''); }
+  function postDate(p, front) { return String((front && front.date) || slugOf(p)).slice(0, 10); }
+  function longDate(ymd) { var d = ymd.split('-').map(Number); return new Date(Date.UTC(d[0], d[1] - 1, d[2])).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  function todayLagos() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function postTopics() { return Object.keys(work.col.posts).map(function (p) { return work.col.posts[p].front.topic; }); }
+  function slugTaken(slug, except) {
+    return [work.col.posts, orig.col.posts].some(function (set) { return Object.keys(set).some(function (p) { return p !== except && postSlug(p, set[p].front) === slug; }); });
+  }
+  function newPostPath(slug) {
+    var s = slug, n = 2;
+    while (slugTaken(s)) s = slug + '-' + n++;
+    return S.collections.posts.dir + '/' + todayLagos() + '-' + s + '.md';
+  }
+  function postReady(item) { return !!(item && String(item.front.title || '').trim() && String(item.body || '').trim()); }
+  function postCounts() {
+    var all = Object.keys(work.col.posts), live = all.filter(function (p) { return isLive(work.col.posts[p].front); }).length;
+    return live + ' on the website, ' + (all.length - live) + (all.length - live === 1 ? ' draft' : ' drafts');
+  }
+  // What publishing a change would do to the website: '' for anything that is not a post
+  function postEffect(x) {
+    if (x.path.indexOf(S.collections.posts.dir + '/') !== 0) return '';
+    var was = orig.col.posts[x.path] && isLive(orig.col.posts[x.path].front), now = work.col.posts[x.path] && isLive(work.col.posts[x.path].front);
+    return now && !was ? 'goes on the website' : was && !now ? 'comes off the website' : now ? 'on the website' : 'draft, stays off the website';
+  }
+  function onlyDrafts(list) { // a new picture is there because something in the list uses it
+    var drafts = list.filter(function (x) { return /^draft/.test(postEffect(x)); }).length;
+    return drafts > 0 && list.every(function (x) { return x.kind === 'upload' || /^draft/.test(postEffect(x)); });
+  }
+  function effectTag(x) { var e = postEffect(x); return e ? h('span', { class: 'tag post-' + (/^draft|^comes/.test(e) ? 'draft' : 'live'), text: e }) : null; }
+  function postTag(p) {
+    var was = orig.col.posts[p] && isLive(orig.col.posts[p].front), now = isLive(work.col.posts[p].front);
+    return h('span', { class: 'tag post-' + (was ? 'live' : 'draft'), text: was ? (now ? 'On the website' : 'Coming off') : now ? 'Going on the website' : 'Draft' });
+  }
+  function postPanel(item, p) {
+    var box = h('section', { class: 'panel post-status' });
+    function setLive(on) {
+      var before = clone(item.front);
+      if (on) { item.front.published = true; if (!item.front.date) item.front.date = todayLagos(); } else item.front.published = false;
+      changed();
+      openPublish(function () { item.front.published = before.published; if (before.date) item.front.date = before.date; else delete item.front.date; changed(); render(); });
+    }
+    function btn(cls, text, fn) { return h('button', { type: 'button', class: 'btn ' + cls, onclick: fn, text: text }); }
+    function draw() {
+      var o = orig.col.posts[p], was = !!o && isLive(o.front), now = isLive(item.front), dirty = !o || mdKey(o) !== mdKey(item);
+      box.className = 'panel post-status ' + (was ? 'is-live' : 'is-draft');
+      box.innerHTML = '';
+      box.appendChild(h('h2', { text: was ? (now ? 'On the website' : 'Coming off the website') : now ? 'Ready to go on the website' : 'Draft' }));
+      box.appendChild(h('p', { class: 'muted', text: was
+        ? (now ? (dirty ? 'You have made changes. Visitors still see the earlier version until you publish them.' : 'Everyone can read this post.') : 'It comes off when you press Publish.')
+        : now ? 'It goes on the website when you press Publish at the top.'
+        : 'Not on the website: it is not on the blog page, in Google, or at any address there.' + (dirty ? ' Your latest words are kept in this browser; save the draft to keep them safely.' : ' All your words are saved.') }));
+      box.appendChild(h('div', { class: 'row' },
+        btn('ghost', 'Preview', function () { previewPost(item); }),
+        was && now && dirty ? btn('primary', 'Publish changes', function () { openPublish(); }) : null,
+        !was && !now && dirty ? btn('ghost', 'Save draft', function () { openPublish(); }) : null,
+        !was && !now ? btn('primary', 'Publish this post…', function () {
+          if (!postReady(item)) { toast('Give the post a title and write something first.', 'error'); return; }
+          if (!item.front.description && !confirm('This post has no short summary. Google and WhatsApp will use its first lines instead.\n\nPublish anyway?')) return;
+          setLive(true);
+        }) : null,
+        was !== now ? btn('ghost', was ? 'Keep it on the website' : 'Keep as a draft', function () { item.front.published = was; changed(); render(); }) : null,
+        was && now ? btn('danger', 'Take off the website…', function () { setLive(false); }) : null));
+      if (!was) box.appendChild(h('p', { class: 'help', text: 'Saved drafts and their pictures are stored with the website\'s files on GitHub, where someone who goes looking could find them. Keep anything private out of a draft.' }));
+    }
+    draw();
+    refreshPost = draw;
+    return box;
+  }
+  function slugField(id, front) {
+    var p = route.item, auto = slugOf(p).replace(/^\d{4}-\d\d-\d\d-/, ''), o = orig.col.posts[p];
+    var locked = !!o && (isLive(o.front) || !!o.front.date);
+    var line = h('p', { class: 'help' });
+    function say() { line.textContent = CFG.siteUrl + '/blog/' + postSlug(p, front) + '/'; }
+    var input = h('input', { id: id, type: 'text', value: postSlug(p, front), disabled: locked, onchange: function (e) {
+      var v = e.target.value.trim() ? slugify(e.target.value) : auto;
+      if (slugTaken(v, p)) { toast('Another post already uses that address.', 'error'); v = postSlug(p, front); }
+      if (v === auto) delete front.slug; else front.slug = v;
+      e.target.value = v; say(); changed();
+    } });
+    say();
+    return h('div', {}, input, line);
+  }
+  // Writing box with buttons for the few things a post needs
+  function postEditor(item) {
+    var ta = markdownArea(item.body, function (v) { item.body = v; changed(); });
+    ta.rows = 18; ta.classList.add('post-text');
+    function put(text, from, to) { // insert over the selection; from/to select part of what was inserted
+      var a = ta.selectionStart, b = ta.selectionEnd;
+      ta.value = ta.value.slice(0, a) + text + ta.value.slice(b);
+      ta.focus(); ta.setSelectionRange(a + from, a + to);
+      ta.dispatchEvent(new Event('input'));
+    }
+    function sel(d) { return ta.value.slice(ta.selectionStart, ta.selectionEnd) || d; }
+    function around(mark, d) { var t = sel(d); put(mark + t + mark, mark.length, mark.length + t.length); }
+    function block(make) { // on its own, with a blank line before and after
+      var before = ta.value.slice(0, ta.selectionStart), after = ta.value.slice(ta.selectionEnd);
+      var pre = !before || /\n\n$/.test(before) ? '' : /\n$/.test(before) ? '\n' : '\n\n', post = !after || /^\n\n/.test(after) ? '' : /^\n/.test(after) ? '\n' : '\n\n';
+      var m = make(); put(pre + m[0] + post, pre.length + m[1], pre.length + m[2]);
+    }
+    var file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', class: 'hidden', onchange: function (e) {
+      var f = e.target.files[0]; if (!f) return; e.target.value = '';
+      shrink(f).then(function (r) {
+        var path = CFG.uploadDir + '/' + slugify(f.name.replace(/\.[^.]+$/, '')) + '-' + Date.now().toString(36) + '.' + r.ext;
+        uploads[path] = { b64: r.b64, dataUrl: r.dataUrl };
+        block(function () { return ['![What the picture shows](/' + path + ')', 2, 24]; });
+        toast('Picture added. Type what it shows; it is uploaded when you save or publish.');
+      }, function () { toast('That photo could not be read.', 'error'); });
+    } });
+    function tool(label, title, fn) { return h('button', { type: 'button', class: 'btn ghost small', title: title, onclick: fn, text: label }); }
+    return h('div', { class: 'post-editor' }, h('div', { class: 'post-tools', role: 'toolbar', 'aria-label': 'Formatting' },
+      tool('Heading', 'Start a new part of the post', function () { block(function () { var t = sel('Heading').replace(/^#+\s*/, ''); return ['## ' + t, 3, 3 + t.length]; }); }),
+      tool('Bold', 'Make the chosen words bold', function () { around('**', 'bold words'); }),
+      tool('Italic', 'Make the chosen words italic', function () { around('*', 'italic words'); }),
+      tool('Scripture', 'A verse with its reference', function () { block(function () { var t = sel('Type the verse here').trim().replace(/\s*\n\s*/g, ' '); return ['> ' + t + '\n>\n> John 3:16 (KJV)', 2 + t.length + 5, 2 + t.length + 5 + 15]; }); }),
+      tool('List', 'A list with dots', function () { block(function () { var t = '- ' + sel('First point').split(/\n+/).filter(Boolean).join('\n- '); return [t, 2, t.length]; }); }),
+      tool('Link', 'Link the chosen words', function () { var t = sel('words to click'); put('[' + t + '](https://)', t.length + 3, t.length + 11); }),
+      tool('Picture', 'Add a picture', function () { file.click(); }), file), ta);
+  }
+  function previewPost(item) {
+    var frame = h('iframe', { src: 'post-preview.html', title: 'Preview of the post' });
+    var stage = h('div', { class: 'preview-stage phone' }, frame);
+    frame.addEventListener('load', function () {
+      var pics = {};
+      (JSON.stringify(item).match(/\/assets\/img\/[^"')\s\\]+/g) || []).forEach(function (p) { pics[p] = imgSrc(p); });
+      frame.contentWindow.postMessage({ kind: 'gbm-post', front: clone(item.front), body: item.body || '', writer: item.front.by ? personName(item.front.by) : '', siteName: 'Grace Bible Mission', images: pics }, '*');
+    });
+    var phone = h('button', { type: 'button', class: 'btn small primary', onclick: function () { size('phone'); }, text: 'Phone' });
+    var wide = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { size('wide'); }, text: 'Computer' });
+    function size(k) { stage.className = 'preview-stage ' + k; phone.className = 'btn small ' + (k === 'phone' ? 'primary' : 'ghost'); wide.className = 'btn small ' + (k === 'wide' ? 'primary' : 'ghost'); }
+    function close() { dlg.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    var shut = h('button', { type: 'button', class: 'btn small ghost', onclick: close, text: 'Close' });
+    var dlg = h('div', { class: 'preview-back', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Preview' },
+      h('div', { class: 'preview-bar' }, h('strong', { text: 'Preview' }), h('span', { class: 'preview-sizes' }, phone, wide), shut), stage);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(dlg);
+    shut.focus();
   }
 
   // ── Calendar fields ────────────────────────────────────────
   var CalCore = window.GBMCalendar;
-  window.GBM_CONSOLE_STATE = function () { return work ? { groups: savedGroups(), locations: savedLocations(), personName: personName, placeName: placeName, roleWords: roleWords } : {}; };
+  window.GBM_CONSOLE_STATE = function () { return work ? { groups: savedGroups(), locations: savedLocations(), personName: personName, placeName: placeName, roleWords: roleWords, postTopics: postTopics } : {}; };
   function assemblyList() {
     return Object.keys(work.col.assemblies || {}).map(function (p) {
       var f = work.col.assemblies[p].front || {};
@@ -1182,7 +1336,7 @@
       })) : h('p', { class: 'muted', text: 'No updates installed yet.' })));
 
     main.appendChild(h('section', { class: 'panel subtle' }, h('h2', { text: 'Send your content to the developer' }),
-      h('p', { class: 'muted', text: 'When asked for it, download a copy of the website content (pages, assemblies, fellowships, programmes, settings) and send the file. It contains no keys or passwords.' }),
+      h('p', { class: 'muted', text: 'When asked for it, download a copy of the website content (pages, blog posts, assemblies, fellowships, programmes, settings) and send the file. It contains no keys or passwords.' }),
       h('button', { class: 'btn ghost', onclick: downloadBackup, text: 'Download a copy of the content' })));
   }
 
@@ -1226,26 +1380,30 @@
   }
 
   // ── Publish dialog ─────────────────────────────────────────
-  function openPublish() {
+  function openPublish(onCancel) {
     var list = changes();
     if (!list.length) return;
+    var quiet = onlyDrafts(list);
+    var nameless = list.filter(function (x) { return /^goes/.test(postEffect(x)) && !postReady(work.col.posts[x.path]); });
+    if (nameless.length) { if (onCancel) onCancel(); toast('A post needs a title and some words before it can go on the website: ' + nameless.map(function (x) { return x.label; }).join(', '), 'error'); return; }
     var msg = h('input', { type: 'text', value: list.length === 1 ? 'Update ' + list[0].label : 'Update ' + list.length + ' items from the console' });
     var dlg = h('div', { class: 'modal-back', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Publish' },
       h('div', { class: 'modal' },
-        h('h2', { text: 'Publish to the website' }),
-        h('ul', { class: 'changes' }, list.map(function (x) { return h('li', {}, h('span', { class: 'tag ' + x.kind, text: { edit: 'Edited', new: 'New', delete: 'Deleted', upload: 'Photo' }[x.kind] }), x.label); })),
+        h('h2', { text: quiet ? 'Save drafts' : 'Publish to the website' }),
+        quiet ? h('p', { class: 'muted', text: 'Drafts are saved so you can carry on from any device. Nothing on the website changes.' }) : null,
+        h('ul', { class: 'changes' }, list.map(function (x) { return h('li', {}, h('span', { class: 'tag ' + x.kind, text: { edit: 'Edited', new: 'New', delete: 'Deleted', upload: 'Photo' }[x.kind] }), x.label, effectTag(x)); })),
         h('label', { text: 'Short note (saved in the history)' }), msg,
         h('div', { class: 'row end' },
-          h('button', { class: 'btn ghost', onclick: function () { dlg.remove(); }, text: 'Cancel' }),
+          h('button', { class: 'btn ghost', onclick: function () { dlg.remove(); if (onCancel) onCancel(); }, text: 'Cancel' }),
           h('button', { class: 'btn primary', onclick: function (e) {
-            var b = e.target; b.disabled = true; b.textContent = 'Publishing…';
+            var b = e.target; b.disabled = true; b.textContent = quiet ? 'Saving…' : 'Publishing…';
             publish(msg.value.trim() || 'Update from the console').then(function () {
-              dlg.remove(); toast('Published. The website updates in about 2 minutes.', 'ok');
+              dlg.remove(); toast(quiet ? 'Draft saved. It is not on the website.' : 'Published. The website updates in about 2 minutes.', 'ok');
             }, function (err) {
               b.disabled = false; b.textContent = 'Try again';
               toast(err.status === 'clash' ? err.message : friendly(err), 'error');
             });
-          }, text: 'Publish now' }))));
+          }, text: quiet ? 'Save now' : 'Publish now' }))));
     document.body.appendChild(dlg);
     msg.focus();
   }

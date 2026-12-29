@@ -1,3 +1,10 @@
+# Release 1.7.0 (December 2026)
+
+- **Blog** at `/blog/` (`pages/blog.md`, `_layouts/post.html`, `_includes/post-card.html`): cover, topic, reading time, author from People, scripture quotes, helpful links, share buttons, "Read next". Titles, previews, Article data, sitemap and feed come with each post. Everything stays hidden until the first post is published.
+- **Console → Blog**: write, format, preview (phone / computer), save as draft, publish, take off the website. The top button says "Save draft" when only drafts have changed. `marked` 15.0.12 (MIT) added in `admin/lib/` for the preview; the console may now show its own pages in a frame (`frame-src 'self'`).
+- `future: true` in `_config.yml`: post dates are labels, so a post published just after midnight in Nigeria is not held back.
+- **Content**: the placeholder welcome post is removed; two drafts added.
+
 # Release 1.6.0 (December 2026)
 
 - **Main menu**: three groups (Our Church, Programmes, Resources) and Visit Us; one two-column panel on phones (860px and under). Links are in `_includes/navbar.html`; the `.gm-*` CSS and the menu code at the end of `assets/js/main.js` are the same on the hymns and Daily Grace sites, so change them in all three. `family_sites` with `show_in_nav` go under Resources, and so does Blog once a post is published and /blog/ exists.

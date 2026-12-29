@@ -26,6 +26,7 @@
           <li><a href="{{ '/people/' | relative_url }}">Pastors &amp; Leaders</a></li>
           <li><a href="{{ '/programmes/' | relative_url }}">Programmes</a></li>
           <li><a href="{{ '/calendar/' | relative_url }}">Church Calendar</a></li>
+          {% if site.posts.size > 0 %}<li><a href="{{ '/blog/' | relative_url }}">Blog</a></li>{% endif %}
         </ul>
       </div>
 

@@ -24,6 +24,10 @@ const pages = {
   '/calendar/': newest('pages/calendar.md', '_programmes/', '_data/calendar.json'),
   '/people/': newest('pages/people.md', '_people/', '_data/leadership.json')
 };
+// Drafts of blog posts are not on the website, so they date nothing
+const isDraft = (f) => { try { return /^published:\s*["']?false/m.test(fs.readFileSync(path.join(ROOT, f), 'utf8').split(/^---\s*$/m)[1] || ''); } catch (e) { return true; } };
+Object.keys(files).filter((f) => f.startsWith('_posts/') && isDraft(f)).forEach((f) => { delete files[f]; });
+pages['/blog/'] = newest('_posts/');
 const docs = {};
 Object.keys(files).filter((f) => /^_(assemblies|fellowships|programmes|people|posts)\//.test(f)).forEach((f) => { docs[f] = files[f]; });
 fs.writeFileSync(path.join(ROOT, '_data/seo_build.json'), JSON.stringify({ pages, docs }, null, 1) + '\n');

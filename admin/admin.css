@@ -210,3 +210,19 @@ button.pp-line:hover { border-color: var(--red); }
 .card.hidden { display: none; }
 .year-input { max-width: 140px; }
 .linkish.small { font-size: .8rem; }
+
+/* Blog */
+.tag.post-live { background: #e9f5d8; color: #3d6a06; }
+.tag.post-draft { background: #fff1e6; color: #a1360b; }
+.changes li { flex-wrap: wrap; }
+.post-status.is-live { background: #f6fbef; border-color: #b9dd8a; }
+.post-status.is-draft { background: #fffaf3; border-color: #f5d9b0; }
+.post-status p { margin: 4px 0 0; }
+.post-tools { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 58px; z-index: 5; padding: 8px 0; background: var(--bg); }
+.post-text { line-height: 1.65; }
+.preview-back { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; background: #dfe5ef; }
+.preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+.preview-sizes { display: flex; gap: 6px; }
+.preview-stage { flex: 1; min-height: 0; display: flex; justify-content: center; }
+.preview-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.preview-stage.phone iframe { max-width: 390px; }

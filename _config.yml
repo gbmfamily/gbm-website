@@ -48,6 +48,7 @@ defaults:
       type: posts
     values:
       layout: post
+      permalink: /blog/:title/
   # Collections
   - scope:
       path: ""
@@ -84,6 +85,10 @@ theme: null
 markdown: kramdown
 highlighter: rouge
 permalink: pretty
+# Blog: the date on a post is only a label, so a post published just after
+# midnight in Nigeria is not held back by the build machine's clock.
+# Drafts are never built: they carry "published: false".
+future: true
 
 # Plugins (GitHub Pages supports these natively — no extra install needed)
 exclude:

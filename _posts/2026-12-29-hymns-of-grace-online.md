@@ -1,6 +1,7 @@
 ---
 title: "Hymns of Grace: our Yoruba and English hymnal is now online"
-published: false
+published: true
+date: 2026-12-29
 topic: "Worship"
 description: "All 683 hymns in the Grace Bible Mission hymnal, in Yoruba and English, free to read and sing on your phone, even without internet."
 image: "/assets/img/blog/hymnal-online.jpg"

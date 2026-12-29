@@ -1,6 +1,7 @@
 ---
 title: "Songs that help us remember Christ"
-published: false
+published: true
+date: 2026-12-29
 topic: "Worship"
 description: "What we sing stays with us. Why psalms, hymns and spiritual songs with deep words help us remember Jesus and worship Him from the heart."
 image: "/assets/img/blog/songs.jpg"

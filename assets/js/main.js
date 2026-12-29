@@ -2,47 +2,12 @@
 // Grace Bible Mission — Main JavaScript
 // ============================================================
 // This file handles:
-//   1. Mobile navigation toggle
+//   1. Main menu (end of this file)
 //   2. Scroll-reveal animations (gentle fade-in on scroll)
 //   3. Active nav link highlighting
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', function () {
-
-  // ── 1. Mobile Navigation Toggle ────────────────────────────
-  const toggle = document.querySelector('.nav-toggle');
-  const mobileMenu = document.querySelector('.mobile-menu');
-
-  if (toggle && mobileMenu) {
-    toggle.addEventListener('click', function () {
-      const isOpen = mobileMenu.classList.contains('open');
-      mobileMenu.classList.toggle('open', !isOpen);
-      toggle.classList.toggle('open', !isOpen);
-      toggle.setAttribute('aria-expanded', !isOpen);
-      mobileMenu.setAttribute('aria-hidden', isOpen);
-    });
-
-    // Close menu when a link is clicked
-    mobileMenu.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        mobileMenu.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        mobileMenu.setAttribute('aria-hidden', 'true');
-      });
-    });
-
-    // Close menu when clicking outside
-    document.addEventListener('click', function (e) {
-      if (!toggle.contains(e.target) && !mobileMenu.contains(e.target)) {
-        mobileMenu.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        mobileMenu.setAttribute('aria-hidden', 'true');
-      }
-    });
-  }
-
 
   // ── Navbar: add a shadow once the page is scrolled ───────
   const navbar = document.querySelector('.navbar');
@@ -96,4 +61,50 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   `;
   document.head.appendChild(style);
+})();
+
+/* ── Main menu (same code on the church, hymns and Daily Grace sites) ── */
+(function () {
+  'use strict';
+  function start() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.gm-btn'));
+    var toggle = document.querySelector('.gm-toggle'), sheet = document.querySelector('.gm-sheet');
+    function set(b, on) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    function isOpen(b) { return b.getAttribute('aria-expanded') === 'true'; }
+    function only(b) { btns.forEach(function (x) { set(x, x === b); }); }
+    function setSheet(on) { if (toggle && sheet) { set(toggle, on); sheet.hidden = !on; } }
+
+    btns.forEach(function (b) {
+      var group = b.parentNode, timer, byHover = false;
+      // A mouse opens a group by pointing at it; touch and keyboard use the button.
+      group.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(timer); if (!isOpen(b)) { byHover = true; only(b); }
+      });
+      group.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse') timer = setTimeout(function () { set(b, false); }, 180);
+      });
+      b.addEventListener('click', function () {
+        // The click that follows pointing must not close what pointing just opened.
+        if (byHover && isOpen(b)) { byHover = false; return; }
+        byHover = false; only(isOpen(b) ? null : b);
+      });
+      group.addEventListener('focusout', function (e) { if (e.relatedTarget && !group.contains(e.relatedTarget)) set(b, false); });
+    });
+
+    if (toggle && sheet) {
+      toggle.addEventListener('click', function () { setSheet(!isOpen(toggle)); });
+      sheet.addEventListener('click', function (e) { if (e.target.closest('a')) setSheet(false); });
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.gm-group')) only(null);
+      if (!e.target.closest('.gm-sheet, .gm-toggle')) setSheet(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      btns.forEach(function (b) { if (isOpen(b)) { set(b, false); if (b.parentNode.contains(document.activeElement)) b.focus(); } });
+      if (toggle && isOpen(toggle)) { setSheet(false); toggle.focus(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

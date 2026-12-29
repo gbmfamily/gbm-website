@@ -1,3 +1,8 @@
+# Release 1.6.0 (December 2026)
+
+- **Main menu**: three groups (Our Church, Programmes, Resources) and Visit Us; one two-column panel on phones (860px and under). Links are in `_includes/navbar.html`; the `.gm-*` CSS and the menu code at the end of `assets/js/main.js` are the same on the hymns and Daily Grace sites, so change them in all three. `family_sites` with `show_in_nav` go under Resources, and so does Blog once a post is published and /blog/ exists.
+- `main.css` and `main.js` addresses carry the build time, so a new page never meets an old saved stylesheet.
+
 # Release 1.4.1 (December 2026)
 
 - Calendar date badges (list, month agenda, "next programmes" on assembly pages): a programme that ends in another month or year shows both dates ("30 Aug –" over "1 Sep"). The end date was left out before (`dateBlock` in `assets/js/calendar.js`).

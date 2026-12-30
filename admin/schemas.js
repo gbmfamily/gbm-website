@@ -164,7 +164,7 @@
         bodyLabel: 'Full profile (optional)', fields: [
           { k: 'honorific', t: 'suggest', l: 'Title', h: 'Shown before the name, e.g. Pastor, Deacon, Deaconess, Bro., Sis. Leave empty for none.', suggest: PC.TITLES },
           { k: 'name', t: 'text', l: 'Name', req: true, h: 'Without the title, e.g. Kayode Olarinre.' },
-          { k: 'pastor', t: 'bool', l: 'This person is a pastor' },
+          { k: 'pastor', t: 'bool', l: 'This person is a pastor', h: 'Pastors are listed on the Our Pastors page (gbmfamily.org/pastors/). Everyone else still has their own page, linked from where they serve.' },
           { k: 'status', t: 'select', l: 'Status', dflt: 'active', rerender: true, options: PC.STATUSES, h: 'Retired: retired from active duty, still worshipping with us. Late: they are shown "of blessed memory" and leave every current position on the website.' },
           { k: 'retired', t: 'year', l: 'Year retired (optional)', show: function (o) { return o.status === 'retired'; } },
           { k: 'born', t: 'year', l: 'Year born (optional)', show: function (o) { return o.status === 'late'; } },

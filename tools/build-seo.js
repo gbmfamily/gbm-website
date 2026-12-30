@@ -22,7 +22,7 @@ const pages = {
   '/fellowships/': newest('pages/fellowships.md', '_fellowships/'),
   '/programmes/': newest('pages/programmes.md', '_programmes/'),
   '/calendar/': newest('pages/calendar.md', '_programmes/', '_data/calendar.json'),
-  '/people/': newest('pages/people.md', '_people/', '_data/leadership.json')
+  '/pastors/': newest('pages/pastors.md', '_people/', '_data/leadership.json')
 };
 // Drafts of blog posts are not on the website, so they date nothing
 const isDraft = (f) => { try { return /^published:\s*["']?false/m.test(fs.readFileSync(path.join(ROOT, f), 'utf8').split(/^---\s*$/m)[1] || ''); } catch (e) { return true; } };

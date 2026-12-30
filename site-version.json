@@ -1,5 +1,5 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "installed": [
     {
       "version": "1.0.0",
@@ -102,6 +102,12 @@
       "title": "One menu for all three sites",
       "installedAt": "2026-12-29T10:40:00Z",
       "files": 10
+    },
+    {
+      "version": "1.10.0",
+      "title": "Our Pastors page",
+      "installedAt": "2026-12-30T08:59:12Z",
+      "files": 16
     }
   ]
 }

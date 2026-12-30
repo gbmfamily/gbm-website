@@ -1,3 +1,7 @@
+# Release 1.10.0 (December 2026)
+
+- Our Pastors (releases 1.3.2 and 1.3.3 below, made earlier but not installed) is now live, fitted to the shared menu (`_data/menu.json`), search titles, breadcrumbs and sitemap dates. `/people/` redirects to `/pastors/`.
+
 # Release 1.9.0 (December 2026)
 
 - **One place for the main menu**: `_data/menu.json`. `_includes/menu-rows.html` reads it for the menu, the footer's Explore list and `/api/site.json` (new fields `menu` and `visit`, addresses in full, hidden links left out). Hymns of Grace and Daily Grace (1.7.0) draw their menu from there and check for changes twice an hour (`church-watch.yml` in their repositories).
@@ -32,6 +36,14 @@
 - **Today's devotion** on the home page (`_includes/daily-grace-section.html`, `assets/js/daily-grace.js`), read in the visitor's browser from dailygrace.gbmfamily.org/api by Nigerian date: title in both languages, passage, key verse, and that week's Sunday School lesson. A day with no devotion shows the next one coming; if the site cannot be reached, a plain link stays.
 - Settings: `daily_grace` (`show_on_home`, `site_url`, `api_url`) with a console group, and Daily Grace added to `family_sites` (main menu, footer, home page).
 - Main menu: tighter spacing so nine links stay on one line.
+
+# Release 1.3.3 (December 2026)
+
+- Our Pastors: late pastors move from the A–Z list to their own "Of Blessed Memory" section at the end (retired pastors stay in A–Z). Their cards there drop the redundant status label (`hide_status` on `person-card.html`).
+
+# Release 1.3.2 (December 2026)
+
+- The public directory is now **Our Pastors** at `/pastors/` (`pages/pastors.md`): pastors only, "Senior Leadership" (National leadership order) then "Pastors" A–Z by name, retired and late included with their label. Non-pastors keep their own pages but are not listed. `people-core.js` `directory` has these two groups. `/people/` is a redirect page (`pages/people.html`). Menu, footer, About button and person pages say "Our Pastors".
 
 # Release 1.3.1 (December 2026)
 

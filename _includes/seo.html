@@ -47,7 +47,7 @@
   {%- endunless -%}
   {%- if page.banner and page.banner != "" -%}{%- assign image = page.banner -%}{%- assign image_alt = page.title -%}{%- endif -%}
 {%- elsif kind == "people" -%}
-  {%- assign crumb = "Pastors & Leaders" -%}{%- assign crumb_url = "/people/" -%}
+  {%- assign crumb = "Our Pastors" -%}{%- assign crumb_url = "/pastors/" -%}
   {%- assign p = site.data.people_build.people[page.slug] -%}
   {%- capture pname -%}{% if page.honorific and page.honorific != "" %}{{ page.honorific }} {% endif %}{{ page.name }}{%- endcapture -%}
   {%- assign t = pname -%}

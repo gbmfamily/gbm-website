@@ -4,7 +4,7 @@
       "label": "Our Church",
       "links": [
         { "label": "About GBM", "url": "/about/" },
-        { "label": "Pastors & Leaders", "url": "/people/" },
+        { "label": "Our Pastors", "url": "/pastors/" },
         { "label": "Assemblies", "url": "/assemblies/", "footer": "Our Assemblies" },
         { "label": "Fellowships", "url": "/fellowships/" }
       ]

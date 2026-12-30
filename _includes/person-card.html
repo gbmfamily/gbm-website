@@ -12,7 +12,7 @@ person: a ref from _data/people_build.json (display, url, photo, initials, statu
     {% if include.role and include.role != "" %}<span class="pcard-role">{{ include.role }}</span>{% endif %}
     <strong class="pcard-name">{{ r.display }}</strong>
     {% if include.meta and include.meta != "" %}<span class="pcard-meta">{{ include.meta }}</span>{% endif %}
-    {% if r.status == 'late' %}<span class="pcard-status">Of blessed memory</span>{% elsif r.status == 'retired' %}<span class="pcard-status">Retired</span>{% endif %}
+    {% unless include.hide_status %}{% if r.status == 'late' %}<span class="pcard-status">Of blessed memory</span>{% elsif r.status == 'retired' %}<span class="pcard-status">Retired</span>{% endif %}{% endunless %}
     {% if include.wide and r.url %}<span class="pcard-go">View profile <span aria-hidden="true">→</span></span>{% endif %}
   </span>
 </{% if r.url %}a{% else %}div{% endif %}>

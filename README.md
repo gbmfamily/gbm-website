@@ -291,7 +291,7 @@ Photos belong to the person: console → **People** → their page → Photo.
 
 ## Pastors & leaders (People)
 
-Every pastor, leader and officer has a file in `_people/` and a page at `/people/<slug>/`, listed on **/people/** (Pastors & Leaders) with a search box. Console → **People**.
+Every pastor, leader and officer has a file in `_people/` and a page at `/people/<slug>/`. Console → **People**. **/pastors/** (Our Pastors) lists only the pastors (`pastor: true`): senior leadership in the order of National leadership, then every other pastor A–Z (retired and late included), with a search box. Leaders who are not pastors keep their own pages, linked from where they serve. `/people/` redirects to `/pastors/`.
 
 The rule: **who leads a place now is chosen on the place** (assembly pastor on the assembly, leaders on the fellowship, National leadership), and **everything else is set on the person**: other current duties, every past position, where they worship, ordination, status.
 

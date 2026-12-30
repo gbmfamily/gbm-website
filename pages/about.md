@@ -139,7 +139,7 @@ description: "What Grace Bible Mission believes, how the church began in Osogbo 
     </div>
     {% endif %}
     <div class="text-center" style="margin-top:36px;">
-      <a href="{{ '/people/' | relative_url }}" class="btn btn-ghost">All pastors &amp; leaders →</a>
+      <a href="{{ '/pastors/' | relative_url }}" class="btn btn-ghost">All our pastors →</a>
     </div>
   </div>
 </section>

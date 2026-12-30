@@ -1,11 +1,11 @@
 ---
 layout: page
-title: Pastors & Leaders
-eyebrow: Our People
-subtitle: The pastors, leaders and officers who serve across Grace Bible Mission, past and present.
-permalink: /people/
-seo_title: "Pastors & Leaders"
-description: "The pastors, leaders and officers of Grace Bible Mission: who they are, where they serve now and where they have served."
+title: Our Pastors
+eyebrow: Shepherds of the Flock
+subtitle: "The pastors of Grace Bible Mission: our senior leadership, every pastor from A to Z, and those of blessed memory."
+permalink: /pastors/
+seo_title: "Our Pastors"
+description: "The pastors of Grace Bible Mission: the senior leadership, every pastor from A to Z, and those of blessed memory."
 ---
 
 {% assign pb = site.data.people_build %}
@@ -16,13 +16,10 @@ description: "The pastors, leaders and officers of Grace Bible Mission: who they
     {% if pb.ok and pb.count > 0 %}
     <div class="people-tools">
       <label class="people-search">
-        <span class="visually-hidden">Search pastors and leaders</span>
+        <span class="visually-hidden">Search pastors</span>
         <span aria-hidden="true">🔍</span>
         <input type="search" placeholder="Search by name, assembly or role" data-people-search autocomplete="off" />
       </label>
-      <nav class="people-chips" aria-label="Groups">
-        {% for g in pb.directory %}<a href="#{{ g.key }}">{{ g.title }} <span>{{ g.people.size }}</span></a>{% endfor %}
-      </nav>
     </div>
 
     {% for g in pb.directory %}
@@ -33,12 +30,12 @@ description: "The pastors, leaders and officers of Grace Bible Mission: who they
       </div>
       <div class="pgrid">
         {% for s in g.people %}{% assign p = pb.people[s] %}{% capture meta %}{% if p.life != "" %}{{ p.life }}{% elsif p.assembly %}{{ p.assembly.short }}{% endif %}{% endcapture %}
-        {% include person-card.html person=p role=p.primary meta=meta search=p.search %}
+        {% if g.key == 'late' %}{% include person-card.html person=p role=p.primary meta=meta search=p.search hide_status=true %}{% else %}{% include person-card.html person=p role=p.primary meta=meta search=p.search %}{% endif %}
         {% endfor %}
       </div>
     </section>
     {% endfor %}
-    <p class="people-empty" data-people-empty hidden>No one matches that search.</p>
+    <p class="people-empty" data-people-empty hidden>No pastor matches that search.</p>
 
     <script>
     (function () {
@@ -63,7 +60,7 @@ description: "The pastors, leaders and officers of Grace Bible Mission: who they
     </script>
     {% else %}
     <div class="pgrid">
-      {% for p in site.people %}
+      {% assign pastors = site.people | where: "pastor", true %}{% for p in pastors %}
       <a class="pcard" href="{{ p.url | relative_url }}"><span class="pcard-photo">{% if p.photo %}<img src="{{ p.photo | relative_url }}" alt="" loading="lazy" />{% else %}<span class="pcard-mono"><span>{{ p.name | slice: 0 }}</span></span>{% endif %}</span><span class="pcard-body"><strong class="pcard-name">{% if p.honorific %}{{ p.honorific }} {% endif %}{{ p.name }}</strong></span></a>
       {% endfor %}
     </div>

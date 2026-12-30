@@ -24,7 +24,7 @@ layout: default
 
 <section class="person-hero{% if p.status == 'late' %} is-late{% elsif p.status == 'retired' %} is-retired{% endif %}">
   <div class="container">
-    <a href="{{ '/people/' | relative_url }}" class="back-link">← Pastors &amp; leaders</a>
+    <a href="{{ '/pastors/' | relative_url }}" class="back-link">← Our pastors</a>
     <div class="person-hero-grid">
       <div class="person-photo">
         {% if p.photo and p.photo != "" %}<img src="{{ p.photo | relative_url }}" alt="{{ p_display }}" />{% else %}<span>{{ p_initials }}</span>{% endif %}
@@ -108,7 +108,7 @@ layout: default
   {% endif %}
 
   <div class="person-foot">
-    <a href="{{ '/people/' | relative_url }}" class="btn btn-ghost">All pastors &amp; leaders</a>
+    <a href="{{ '/pastors/' | relative_url }}" class="btn btn-ghost">All pastors</a>
     {% if p.assembly %}<a href="{{ p.assembly.url | relative_url }}" class="btn btn-ghost">{{ p.assembly.short }}</a>{% endif %}
   </div>
 </div>

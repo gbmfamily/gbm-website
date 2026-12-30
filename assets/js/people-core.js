@@ -310,7 +310,19 @@
       p.search = [p.display, p.primary, p.assembly ? p.assembly.short : '', p.current.map(function (c) { return c.title + ' ' + (c.place ? c.place.short : ''); }).join(' '), p.status_label].join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
       delete p._roles; delete p._milestones; delete p._assembly;
     });
-    var directory = GROUPS.map(function (g) { return { key: g.key, title: g.title, intro: g.intro, people: groups[g.key] }; }).filter(function (g) { return g.people.length; });
+    // The public Pastors page (/pastors/): senior leadership in the order of
+    // National leadership, every other pastor A–Z (retired included), then the late.
+    // Leaders who are not pastors keep their own pages but are not listed there.
+    var senior = [], seen = {};
+    national.forEach(function (n) { if (n.person.slug && !seen[n.person.slug]) { senior.push(n.person.slug); seen[n.person.slug] = 1; } });
+    var az = function (a, b) { return norm(P[a].name).localeCompare(norm(P[b].name)); };
+    var rest = order.filter(function (s) { return P[s].pastor && !seen[s] && P[s].status !== 'late'; }).sort(az);
+    var late = order.filter(function (s) { return P[s].pastor && !seen[s] && P[s].status === 'late'; }).sort(az);
+    var directory = [
+      { key: 'senior', title: 'Senior Leadership', intro: 'The national leadership of Grace Bible Mission.', people: senior },
+      { key: 'pastors', title: 'Pastors', intro: 'Every other pastor of Grace Bible Mission, A to Z.', people: rest },
+      { key: 'late', title: 'Of Blessed Memory', intro: 'Pastors who served faithfully and have gone to be with the Lord.', people: late }
+    ].filter(function (g) { return g.people.length; });
 
     return { people: P, order: order, assemblies: assemblies, fellowships: fellowships, national: national, directory: directory, warnings: warnings, match: match, count: order.length };
   }
